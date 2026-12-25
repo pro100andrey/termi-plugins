@@ -1,0 +1,319 @@
+[
+  {
+    "name": "The panel shows what waits, by its alias",
+    "answers": [
+      {
+        "call": "pane.list",
+        "gives": {
+          "panes": [
+            {
+              "id": "p1",
+              "cwd": "/work/alpha",
+              "session": "s1",
+              "state": "running"
+            }
+          ]
+        }
+      },
+      {
+        "call": "agents.list",
+        "gives": {
+          "panes": []
+        }
+      },
+      {
+        "run": [
+          "tm",
+          "--json",
+          "project",
+          "get"
+        ],
+        "gives": "{\"id\": \"pr\", \"name\": \"alpha\"}"
+      },
+      {
+        "run": [
+          "tm",
+          "--json",
+          "status"
+        ],
+        "gives": "{\"claims\": [], \"reviews\": [{\"id\": \"t-1\", \"title\": \"Mend the lamp\", \"waitingSeconds\": 7200, \"deliverables\": [{\"kind\": \"git_commit\", \"reference\": \"0123456789abcdef0123456789abcdef01234567\"}]}], \"front\": [], \"frontTotal\": 0}"
+      },
+      {
+        "run": [
+          "tm",
+          "--json",
+          "resources"
+        ],
+        "gives": "{\"resources\":[]}"
+      },
+      {
+        "run": [
+          "tm",
+          "--json",
+          "list",
+          "--status",
+          "inReview"
+        ],
+        "gives": "{\"tasks\":[{\"id\":\"t-1\",\"alias\":\"lamp\"}]}"
+      }
+    ],
+    "steps": [
+      {
+        "shown": {
+          "pane": "p1",
+          "cwd": "/work/alpha"
+        },
+        "want": [
+          {
+            "run": [
+              "tm",
+              "--json",
+              "status"
+            ],
+            "cwd": "/work/alpha"
+          },
+          {
+            "ui": "panel"
+          },
+          {
+            "ui": "status",
+            "view": {
+              "tone": "waits"
+            }
+          }
+        ],
+        "not": [
+          {
+            "ui": "notice"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "What is new since the last reading is told once",
+    "answers": [
+      {
+        "call": "pane.list",
+        "gives": {
+          "panes": [
+            {
+              "id": "p1",
+              "cwd": "/work/alpha",
+              "session": "s1",
+              "state": "running"
+            }
+          ]
+        }
+      },
+      {
+        "call": "agents.list",
+        "gives": {
+          "panes": []
+        }
+      },
+      {
+        "run": [
+          "tm",
+          "--json",
+          "project",
+          "get"
+        ],
+        "gives": "{\"id\": \"pr\", \"name\": \"alpha\"}"
+      },
+      {
+        "run": [
+          "tm",
+          "--json",
+          "status"
+        ],
+        "gives": "{\"claims\": [], \"reviews\": [], \"front\": [], \"frontTotal\": 0}"
+      },
+      {
+        "run": [
+          "tm",
+          "--json",
+          "status"
+        ],
+        "gives": "{\"claims\": [], \"reviews\": [{\"id\": \"t-1\", \"title\": \"Mend the lamp\", \"waitingSeconds\": 7200, \"deliverables\": [{\"kind\": \"git_commit\", \"reference\": \"0123456789abcdef0123456789abcdef01234567\"}]}], \"front\": [], \"frontTotal\": 0}"
+      },
+      {
+        "run": [
+          "tm",
+          "--json",
+          "resources"
+        ],
+        "gives": "{\"resources\":[]}"
+      },
+      {
+        "run": [
+          "tm",
+          "--json",
+          "list",
+          "--status",
+          "inReview"
+        ],
+        "gives": "{\"tasks\":[{\"id\":\"t-1\",\"alias\":\"lamp\"}]}"
+      }
+    ],
+    "steps": [
+      {
+        "shown": {
+          "pane": "p1",
+          "cwd": "/work/alpha"
+        },
+        "not": [
+          {
+            "ui": "notice"
+          }
+        ]
+      },
+      {
+        "wait": 12,
+        "want": [
+          {
+            "ui": "notice",
+            "view": {
+              "title": "lamp is to be looked at",
+              "body": "Mend the lamp"
+            }
+          }
+        ]
+      },
+      {
+        "wait": 60,
+        "want": [
+          {
+            "run": [
+              "tm",
+              "--json",
+              "status"
+            ]
+          }
+        ],
+        "not": [
+          {
+            "ui": "notice"
+          }
+        ]
+      },
+      {
+        "hidden": true
+      },
+      {
+        "wait": 120,
+        "not": [
+          {
+            "ui": "notice"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "A review with one commit shows it",
+    "answers": [
+      {
+        "call": "pane.list",
+        "gives": {
+          "panes": [
+            {
+              "id": "p1",
+              "cwd": "/work/alpha",
+              "session": "s1",
+              "state": "running"
+            }
+          ]
+        }
+      },
+      {
+        "call": "agents.list",
+        "gives": {
+          "panes": []
+        }
+      },
+      {
+        "run": [
+          "tm",
+          "--json",
+          "project",
+          "get"
+        ],
+        "gives": "{\"id\": \"pr\", \"name\": \"alpha\"}"
+      },
+      {
+        "run": [
+          "tm",
+          "--json",
+          "status"
+        ],
+        "gives": "{\"claims\": [], \"reviews\": [{\"id\": \"t-1\", \"title\": \"Mend the lamp\", \"waitingSeconds\": 7200, \"deliverables\": [{\"kind\": \"git_commit\", \"reference\": \"0123456789abcdef0123456789abcdef01234567\"}]}], \"front\": [], \"frontTotal\": 0}"
+      },
+      {
+        "run": [
+          "tm",
+          "--json",
+          "resources"
+        ],
+        "gives": "{\"resources\":[]}"
+      },
+      {
+        "run": [
+          "tm",
+          "--json",
+          "list",
+          "--status",
+          "inReview"
+        ],
+        "gives": "{\"tasks\":[{\"id\":\"t-1\",\"alias\":\"lamp\"}]}"
+      }
+    ],
+    "steps": [
+      {
+        "action": "look",
+        "with": {
+          "pane": "p1",
+          "cwd": "/work/alpha"
+        },
+        "want": [
+          {
+            "ui": "diff",
+            "commit": "0123456789abcdef0123456789abcdef01234567"
+          }
+        ],
+        "not": [
+          {
+            "ui": "pick"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "A folder with no project is said so",
+    "answers": [
+      {
+        "run": [
+          "tm",
+          "--json",
+          "project",
+          "get"
+        ],
+        "gives": {
+          "code": 2,
+          "err": "{\"error\":{\"code\":\"INVALID_FIELD\"}}"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "action": "open",
+        "with": {
+          "pane": "p1",
+          "cwd": "/work/alpha"
+        },
+        "fails": "this pane is in no project of tm"
+      }
+    ]
+  }
+]

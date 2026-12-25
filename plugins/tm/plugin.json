@@ -1,0 +1,43 @@
+{
+  "id": "tm",
+  "name": "tm",
+  "version": "0.1.0",
+  "api": 1,
+  "about": "Tasks of the tracker tm beside the panes",
+  "license": "MIT",
+  "permissions": ["panes.list", "panes.create", "run:tm"],
+  "activate": ["event:pane.program_status_changed"],
+  "actions": [
+    {"id": "start", "title": "Start an agent on a task", "icon": "plus"},
+    {"id": "look", "title": "Look at what waits for you", "icon": "check"},
+    {"id": "go", "title": "Go to the agent of a task", "icon": "agent"},
+    {"id": "open", "title": "Open tm", "icon": "terminal"}
+  ],
+  "menus": [
+    {"menu": "pane", "action": "start", "when": "no_agent"},
+    {"menu": "pane", "action": "open", "when": "badge"}
+  ],
+  "panel": {"title": "tm", "icon": "check"},
+  "status": true,
+  "badges": true,
+  "settings": [
+    {
+      "key": "agent",
+      "type": "choice",
+      "title": "Agent to start",
+      "choices": ["claude", "codex", "pi", "agy", "gemini", "opencode"]
+    },
+    {
+      "key": "where",
+      "type": "choice",
+      "title": "Where it starts",
+      "choices": ["tab", "right", "below", "background"]
+    },
+    {
+      "key": "words",
+      "type": "text",
+      "title": "First words",
+      "default": "Take the tm task {task} with the skill tm-implement"
+    }
+  ]
+}
