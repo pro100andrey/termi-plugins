@@ -1,0 +1,43 @@
+{
+  "storage": {"swarm": {
+    "n": 1,
+    "goal": "Move the store to the new schema",
+    "cwd": "/home/you/store",
+    "session": "s1",
+    "began": 4102444800,
+    "status": "running",
+    "agents": {"leader": "claude", "worker": "codex"},
+    "verify": true,
+    "members": [
+      {"name": "leader", "role": "leader", "agent": "claude", "status": "here", "pane": "p1", "turn": 2, "inbox": []},
+      {"name": "readers", "role": "worker", "agent": "codex", "status": "here", "pane": "p2", "turn": 1, "inbox": [], "task": "readers"},
+      {"name": "guide", "role": "worker", "agent": "codex", "status": "here", "pane": "p3", "turn": 0, "inbox": [], "task": "guide", "state": "working", "flight": {"kind": "first", "items": [], "turn": 0}},
+      {"name": "verifier", "role": "verifier", "agent": "claude", "status": "here", "pane": "p4", "turn": 2, "inbox": []}
+    ],
+    "tasks": [
+      {"name": "readers", "title": "Move the readers", "words": "…", "after": [], "state": "ready", "worktree": "/home/you/store.1-readers", "branch": "swarm/1-readers", "summary": "31 tests pass."},
+      {"name": "guide", "title": "The guide of the store", "words": "…", "after": [], "state": "working", "worktree": "/home/you/store.1-guide", "branch": "swarm/1-guide"},
+      {"name": "old-table", "title": "Remove the old table", "words": "…", "after": ["guide"], "state": "queued"}
+    ],
+    "posts": [
+      {"id": 1, "from": "leader", "to": ["readers", "guide"], "at": 1798300000, "text": "2 tasks. `readers`: Move the readers; `guide`: The guide of the store"},
+      {"id": 2, "from": "readers", "to": ["verifier"], "at": 1798300540, "text": "The readers go through `store.dart`. 48 lines more, 17 fewer; `dart test` passes, 31 tests."},
+      {"id": 3, "from": "verifier", "to": ["readers"], "at": 1798300720, "text": "`migrate.dart` line 40: a row with no `version` is read as version 1. Is that meant?"},
+      {"id": 4, "from": "readers", "to": ["verifier", "leader"], "at": 1798300840, "text": "It is: rows from before version 2 have none. A test says so now."},
+      {"id": 5, "from": "verifier", "to": ["leader"], "at": 1798301020, "text": "Checked: tests, analysis and the diff of `swarm/1-readers`. It may go in."},
+      {"id": 6, "from": "leader", "to": ["you"], "at": 1798301080, "text": "May `swarm/1-readers` go into main? 6 files, 2 commits.", "answers": ["Let it in", "Not yet"], "about": "readers", "ask": {"kind": "agent"}}
+    ],
+    "last_post": 6,
+    "pairs": {},
+    "shut": {},
+    "notices": [],
+    "used": {"starts": 4, "turns": 9}
+  }},
+  "answers": [
+    {"call": "pane.list", "gives": {"panes": [{"id": "p1", "state": "running"}, {"id": "p2", "state": "running"}, {"id": "p3", "state": "running"}, {"id": "p4", "state": "running"}]}},
+    {"call": "agents.list", "gives": {"panes": [{"pane": "p1", "turn": 2}, {"pane": "p2", "turn": 1}, {"pane": "p3", "turn": 0, "status": [{"id": "", "state": "working"}]}, {"pane": "p4", "turn": 2}]}},
+    {"call": "agent.start", "gives": {"pane": "p5"}},
+    {"call": "agent.send", "gives": {"id": "m", "state": "queued"}}
+  ],
+  "shown": {"pane": "p1", "cwd": "/home/you/store"}
+}

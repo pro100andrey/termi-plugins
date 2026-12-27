@@ -1,0 +1,158 @@
+[
+ {
+  "name": "it finds its agents again: a turn that ended and a pane that was closed meanwhile",
+  "storage": {
+   "swarm": {
+    "n": 1,
+    "goal": "G",
+    "cwd": "/work/app",
+    "session": "s1",
+    "began": 1767225600,
+    "status": "running",
+    "agents": {
+     "leader": "claude",
+     "worker": "codex"
+    },
+    "verify": false,
+    "members": [
+     {
+      "name": "leader",
+      "role": "leader",
+      "agent": "claude",
+      "status": "here",
+      "pane": "p1",
+      "turn": 1,
+      "inbox": []
+     },
+     {
+      "name": "readers",
+      "role": "worker",
+      "agent": "codex",
+      "status": "here",
+      "pane": "p2",
+      "turn": 0,
+      "inbox": [],
+      "task": "readers",
+      "flight": {
+       "kind": "first",
+       "items": [],
+       "turn": 0
+      }
+     },
+     {
+      "name": "guide",
+      "role": "worker",
+      "agent": "codex",
+      "status": "here",
+      "pane": "p3",
+      "turn": 0,
+      "inbox": [],
+      "task": "guide",
+      "flight": {
+       "kind": "first",
+       "items": [],
+       "turn": 0
+      }
+     }
+    ],
+    "tasks": [
+     {
+      "name": "readers",
+      "title": "Readers",
+      "words": "w",
+      "state": "working",
+      "done": "Done while you were off."
+     },
+     {
+      "name": "guide",
+      "title": "Guide",
+      "words": "w",
+      "state": "working"
+     }
+    ],
+    "posts": [],
+    "last_post": 0,
+    "pairs": {},
+    "shut": {},
+    "notices": [],
+    "used": {
+     "starts": 3,
+     "turns": 3
+    }
+   }
+  },
+  "answers": [
+   {
+    "call": "pane.list",
+    "gives": {
+     "panes": [
+      {
+       "id": "p1",
+       "state": "running"
+      },
+      {
+       "id": "p2",
+       "state": "running"
+      }
+     ]
+    }
+   },
+   {
+    "call": "agents.list",
+    "gives": {
+     "panes": [
+      {
+       "pane": "p1",
+       "turn": 1,
+       "status": [
+        {
+         "id": "",
+         "state": "idle"
+        }
+       ]
+      },
+      {
+       "pane": "p2",
+       "turn": 1,
+       "status": [
+        {
+         "id": "",
+         "state": "done"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "call": "agent.send",
+    "gives": {
+     "id": "m",
+     "state": "queued"
+    }
+   }
+  ],
+  "steps": [
+   {
+    "start": true
+   },
+   {
+    "wait": 1,
+    "want": [
+     {
+      "call": "pane.list"
+     },
+     {
+      "call": "agents.list"
+     },
+     {
+      "call": "agent.send",
+      "with": {
+       "pane": "p1"
+      }
+     }
+    ]
+   }
+  ]
+ }
+]

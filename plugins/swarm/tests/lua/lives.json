@@ -1,0 +1,2791 @@
+[
+ {
+  "name": "a worker whose pane was closed: the leader is told, and back has a new one do it",
+  "answers": [
+   {
+    "call": "agent.plan",
+    "gives": {
+     "agents": [
+      {
+       "id": "claude",
+       "title": "Claude Code",
+       "found": true,
+       "words": true
+      },
+      {
+       "id": "codex",
+       "title": "Codex",
+       "found": true,
+       "words": true
+      }
+     ],
+     "faults": []
+    }
+   },
+   {
+    "ui": "form",
+    "gives": {
+     "values": {
+      "goal": "Move the store to the new schema",
+      "leader": "claude",
+      "worker": "codex",
+      "verify": false
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:leader"
+    },
+    "gives": {
+     "pane": "p1"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:verifier"
+    },
+    "gives": {
+     "pane": "p9"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:readers"
+    },
+    "gives": {
+     "pane": "p2",
+     "worktree": {
+      "path": "/work/app.1-readers",
+      "branch": "swarm/1-readers"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:guide"
+    },
+    "gives": {
+     "pane": "p3",
+     "worktree": {
+      "path": "/work/app.1-guide",
+      "branch": "swarm/1-guide"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:tests"
+    },
+    "gives": {
+     "pane": "p4",
+     "worktree": {
+      "path": "/work/app.1-tests",
+      "branch": "swarm/1-tests"
+     }
+    }
+   },
+   {
+    "call": "agent.send",
+    "gives": {
+     "id": "m",
+     "state": "queued"
+    }
+   },
+   {
+    "call": "pane.close",
+    "gives": {}
+   }
+  ],
+  "steps": [
+   {
+    "action": "start",
+    "with": {
+     "cwd": "/work/app",
+     "session": "s1"
+    },
+    "want": [
+     {
+      "call": "agent.start",
+      "with": {
+       "tag": "1:leader",
+       "agent": "claude",
+       "cwd": "/work/app",
+       "where": "tab"
+      }
+     }
+    ]
+   },
+   {
+    "told": {
+     "tasks": [
+      {
+       "name": "readers",
+       "title": "Readers",
+       "words": "Do readers. Write only in readers/."
+      }
+     ]
+    },
+    "with": {
+     "pane": "p1",
+     "tag": "1:leader"
+    }
+   },
+   {
+    "event": "pane.program_status_changed",
+    "with": {
+     "pane": "p1",
+     "data": {
+      "id": "",
+      "tag": "1:leader",
+      "turn": 1,
+      "state": "idle"
+     }
+    }
+   },
+   {
+    "event": "pane.closed",
+    "with": {
+     "pane": "p2"
+    },
+    "want": [
+     {
+      "call": "agent.send",
+      "with": {
+       "pane": "p1",
+       "text": "#2 The worker readers is gone before its task was passed.\nBranch swarm/1-readers in /work/app.1-readers\npass takes what is there; back has a new worker do it (say in text what matters)."
+      }
+     }
+    ],
+    "not": [
+     {
+      "call": "agent.start"
+     }
+    ]
+   },
+   {
+    "event": "agent.message",
+    "with": {
+     "pane": "p1",
+     "data": {
+      "id": "m",
+      "state": "done",
+      "tag": "1:leader",
+      "turn": 2
+     }
+    }
+   },
+   {
+    "told": {
+     "back": "readers",
+     "text": "Once more."
+    },
+    "with": {
+     "pane": "p1",
+     "tag": "1:leader"
+    },
+    "want": [
+     {
+      "call": "agent.start",
+      "with": {
+       "tag": "1:readers"
+      }
+     },
+     {
+      "reply": "A new worker will be started for readers. End your turn."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "a leader that dies: the person is asked, and may have a new one",
+  "answers": [
+   {
+    "call": "agent.plan",
+    "gives": {
+     "agents": [
+      {
+       "id": "claude",
+       "title": "Claude Code",
+       "found": true,
+       "words": true
+      },
+      {
+       "id": "codex",
+       "title": "Codex",
+       "found": true,
+       "words": true
+      }
+     ],
+     "faults": []
+    }
+   },
+   {
+    "ui": "form",
+    "gives": {
+     "values": {
+      "goal": "Move the store to the new schema",
+      "leader": "claude",
+      "worker": "codex",
+      "verify": false
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:leader"
+    },
+    "gives": {
+     "pane": "p1"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:verifier"
+    },
+    "gives": {
+     "pane": "p9"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:readers"
+    },
+    "gives": {
+     "pane": "p2",
+     "worktree": {
+      "path": "/work/app.1-readers",
+      "branch": "swarm/1-readers"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:guide"
+    },
+    "gives": {
+     "pane": "p3",
+     "worktree": {
+      "path": "/work/app.1-guide",
+      "branch": "swarm/1-guide"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:tests"
+    },
+    "gives": {
+     "pane": "p4",
+     "worktree": {
+      "path": "/work/app.1-tests",
+      "branch": "swarm/1-tests"
+     }
+    }
+   },
+   {
+    "call": "agent.send",
+    "gives": {
+     "id": "m",
+     "state": "queued"
+    }
+   },
+   {
+    "call": "pane.close",
+    "gives": {}
+   }
+  ],
+  "steps": [
+   {
+    "action": "start",
+    "with": {
+     "cwd": "/work/app",
+     "session": "s1"
+    },
+    "want": [
+     {
+      "call": "agent.start",
+      "with": {
+       "tag": "1:leader",
+       "agent": "claude",
+       "cwd": "/work/app",
+       "where": "tab"
+      }
+     }
+    ]
+   },
+   {
+    "told": {
+     "tasks": [
+      {
+       "name": "readers",
+       "title": "Readers",
+       "words": "Do readers. Write only in readers/."
+      }
+     ]
+    },
+    "with": {
+     "pane": "p1",
+     "tag": "1:leader"
+    }
+   },
+   {
+    "event": "pane.exited",
+    "with": {
+     "pane": "p1"
+    },
+    "want": [
+     {
+      "ui": "notice",
+      "view": {
+       "title": "The swarm asks you"
+      }
+     }
+    ],
+    "not": [
+     {
+      "call": "agent.start"
+     }
+    ]
+   },
+   {
+    "event": "pane.closed",
+    "with": {
+     "pane": "p1"
+    },
+    "not": [
+     {
+      "ui": "notice",
+      "view": {
+       "title": "The swarm asks you"
+      }
+     },
+     {
+      "call": "agent.start"
+     }
+    ]
+   },
+   {
+    "press": "board",
+    "item": "2",
+    "part": "buttons.1",
+    "want": [
+     {
+      "call": "agent.start",
+      "with": {
+       "tag": "1:leader"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "after a restart of the server a resumed agent is told to go on, a shell is gone",
+  "answers": [
+   {
+    "call": "agent.plan",
+    "gives": {
+     "agents": [
+      {
+       "id": "claude",
+       "title": "Claude Code",
+       "found": true,
+       "words": true
+      },
+      {
+       "id": "codex",
+       "title": "Codex",
+       "found": true,
+       "words": true
+      }
+     ],
+     "faults": []
+    }
+   },
+   {
+    "ui": "form",
+    "gives": {
+     "values": {
+      "goal": "Move the store to the new schema",
+      "leader": "claude",
+      "worker": "codex",
+      "verify": false
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:leader"
+    },
+    "gives": {
+     "pane": "p1"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:verifier"
+    },
+    "gives": {
+     "pane": "p9"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:readers"
+    },
+    "gives": {
+     "pane": "p2",
+     "worktree": {
+      "path": "/work/app.1-readers",
+      "branch": "swarm/1-readers"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:guide"
+    },
+    "gives": {
+     "pane": "p3",
+     "worktree": {
+      "path": "/work/app.1-guide",
+      "branch": "swarm/1-guide"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:tests"
+    },
+    "gives": {
+     "pane": "p4",
+     "worktree": {
+      "path": "/work/app.1-tests",
+      "branch": "swarm/1-tests"
+     }
+    }
+   },
+   {
+    "call": "agent.send",
+    "gives": {
+     "id": "m",
+     "state": "queued"
+    }
+   },
+   {
+    "call": "pane.close",
+    "gives": {}
+   }
+  ],
+  "steps": [
+   {
+    "action": "start",
+    "with": {
+     "cwd": "/work/app",
+     "session": "s1"
+    },
+    "want": [
+     {
+      "call": "agent.start",
+      "with": {
+       "tag": "1:leader",
+       "agent": "claude",
+       "cwd": "/work/app",
+       "where": "tab"
+      }
+     }
+    ]
+   },
+   {
+    "told": {
+     "tasks": [
+      {
+       "name": "readers",
+       "title": "Readers",
+       "words": "Do readers. Write only in readers/."
+      },
+      {
+       "name": "guide",
+       "title": "Guide",
+       "words": "Do guide. Write only in guide/."
+      }
+     ]
+    },
+    "with": {
+     "pane": "p1",
+     "tag": "1:leader"
+    }
+   },
+   {
+    "event": "pane.program_status_changed",
+    "with": {
+     "pane": "p1",
+     "data": {
+      "id": "",
+      "tag": "1:leader",
+      "turn": 1,
+      "state": "idle"
+     }
+    }
+   },
+   {
+    "event": "pane.restored",
+    "with": {
+     "pane": "p2",
+     "data": {
+      "how": "resume"
+     }
+    },
+    "want": [
+     {
+      "call": "agent.send",
+      "with": {
+       "pane": "p2",
+       "text": "The terminal server restarted while you worked. Go on with what you were given first, and speak as you were told to."
+      }
+     }
+    ]
+   },
+   {
+    "event": "pane.restored",
+    "with": {
+     "pane": "p3",
+     "data": {
+      "how": "shell"
+     }
+    },
+    "want": [
+     {
+      "call": "agent.send",
+      "with": {
+       "pane": "p1"
+      }
+     }
+    ],
+    "not": [
+     {
+      "call": "agent.start"
+     },
+     {
+      "call": "pane.close",
+      "with": {
+       "pane": "p3"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "a message that waited when the server stopped is sent again",
+  "answers": [
+   {
+    "call": "agent.plan",
+    "gives": {
+     "agents": [
+      {
+       "id": "claude",
+       "title": "Claude Code",
+       "found": true,
+       "words": true
+      },
+      {
+       "id": "codex",
+       "title": "Codex",
+       "found": true,
+       "words": true
+      }
+     ],
+     "faults": []
+    }
+   },
+   {
+    "ui": "form",
+    "gives": {
+     "values": {
+      "goal": "Move the store to the new schema",
+      "leader": "claude",
+      "worker": "codex",
+      "verify": false
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:leader"
+    },
+    "gives": {
+     "pane": "p1"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:verifier"
+    },
+    "gives": {
+     "pane": "p9"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:readers"
+    },
+    "gives": {
+     "pane": "p2",
+     "worktree": {
+      "path": "/work/app.1-readers",
+      "branch": "swarm/1-readers"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:guide"
+    },
+    "gives": {
+     "pane": "p3",
+     "worktree": {
+      "path": "/work/app.1-guide",
+      "branch": "swarm/1-guide"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:tests"
+    },
+    "gives": {
+     "pane": "p4",
+     "worktree": {
+      "path": "/work/app.1-tests",
+      "branch": "swarm/1-tests"
+     }
+    }
+   },
+   {
+    "call": "agent.send",
+    "gives": {
+     "id": "m",
+     "state": "queued"
+    }
+   },
+   {
+    "call": "pane.close",
+    "gives": {}
+   }
+  ],
+  "steps": [
+   {
+    "action": "start",
+    "with": {
+     "cwd": "/work/app",
+     "session": "s1"
+    },
+    "want": [
+     {
+      "call": "agent.start",
+      "with": {
+       "tag": "1:leader",
+       "agent": "claude",
+       "cwd": "/work/app",
+       "where": "tab"
+      }
+     }
+    ]
+   },
+   {
+    "told": {
+     "tasks": [
+      {
+       "name": "readers",
+       "title": "Readers",
+       "words": "Do readers. Write only in readers/."
+      }
+     ]
+    },
+    "with": {
+     "pane": "p1",
+     "tag": "1:leader"
+    }
+   },
+   {
+    "event": "pane.program_status_changed",
+    "with": {
+     "pane": "p1",
+     "data": {
+      "id": "",
+      "tag": "1:leader",
+      "turn": 1,
+      "state": "idle"
+     }
+    }
+   },
+   {
+    "told": {
+     "done": "Done."
+    },
+    "with": {
+     "pane": "p2",
+     "tag": "1:readers"
+    }
+   },
+   {
+    "event": "pane.program_status_changed",
+    "with": {
+     "pane": "p2",
+     "data": {
+      "id": "",
+      "tag": "1:readers",
+      "turn": 1,
+      "state": "idle"
+     }
+    },
+    "want": [
+     {
+      "call": "agent.send",
+      "with": {
+       "pane": "p1"
+      }
+     }
+    ]
+   },
+   {
+    "event": "pane.restored",
+    "with": {
+     "pane": "p1",
+     "data": {
+      "how": "resume"
+     }
+    },
+    "want": [
+     {
+      "call": "agent.send",
+      "with": {
+       "pane": "p1",
+       "text": "#2 Result of readers (Readers).\nBranch swarm/1-readers in /work/app.1-readers\nIt says:\n  Done.\nAnswer with pass or back."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "a start that termi refuses for now is tried again a minute later",
+  "answers": [
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:readers"
+    },
+    "fails": "too_fast: 12 starts in 10 minutes"
+   },
+   {
+    "call": "agent.plan",
+    "gives": {
+     "agents": [
+      {
+       "id": "claude",
+       "title": "Claude Code",
+       "found": true,
+       "words": true
+      },
+      {
+       "id": "codex",
+       "title": "Codex",
+       "found": true,
+       "words": true
+      }
+     ],
+     "faults": []
+    }
+   },
+   {
+    "ui": "form",
+    "gives": {
+     "values": {
+      "goal": "Move the store to the new schema",
+      "leader": "claude",
+      "worker": "codex",
+      "verify": false
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:leader"
+    },
+    "gives": {
+     "pane": "p1"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:verifier"
+    },
+    "gives": {
+     "pane": "p9"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:readers"
+    },
+    "gives": {
+     "pane": "p2",
+     "worktree": {
+      "path": "/work/app.1-readers",
+      "branch": "swarm/1-readers"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:guide"
+    },
+    "gives": {
+     "pane": "p3",
+     "worktree": {
+      "path": "/work/app.1-guide",
+      "branch": "swarm/1-guide"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:tests"
+    },
+    "gives": {
+     "pane": "p4",
+     "worktree": {
+      "path": "/work/app.1-tests",
+      "branch": "swarm/1-tests"
+     }
+    }
+   },
+   {
+    "call": "agent.send",
+    "gives": {
+     "id": "m",
+     "state": "queued"
+    }
+   },
+   {
+    "call": "pane.close",
+    "gives": {}
+   }
+  ],
+  "steps": [
+   {
+    "action": "start",
+    "with": {
+     "cwd": "/work/app",
+     "session": "s1"
+    },
+    "want": [
+     {
+      "call": "agent.start",
+      "with": {
+       "tag": "1:leader",
+       "agent": "claude",
+       "cwd": "/work/app",
+       "where": "tab"
+      }
+     }
+    ]
+   },
+   {
+    "told": {
+     "tasks": [
+      {
+       "name": "readers",
+       "title": "Readers",
+       "words": "Do readers. Write only in readers/."
+      }
+     ]
+    },
+    "with": {
+     "pane": "p1",
+     "tag": "1:leader"
+    },
+    "want": [
+     {
+      "call": "agent.start",
+      "with": {
+       "tag": "1:readers"
+      }
+     },
+     {
+      "ui": "notice",
+      "view": {
+       "title": "An agent of the swarm waits to be started"
+      }
+     }
+    ]
+   },
+   {
+    "wait": 30,
+    "not": [
+     {
+      "call": "agent.start"
+     }
+    ]
+   },
+   {
+    "wait": 31,
+    "want": [
+     {
+      "call": "agent.start",
+      "with": {
+       "tag": "1:readers"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "a branch that is there already gets another name",
+  "answers": [
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:readers"
+    },
+    "fails": "branch_exists: the branch is there"
+   },
+   {
+    "call": "agent.plan",
+    "gives": {
+     "agents": [
+      {
+       "id": "claude",
+       "title": "Claude Code",
+       "found": true,
+       "words": true
+      },
+      {
+       "id": "codex",
+       "title": "Codex",
+       "found": true,
+       "words": true
+      }
+     ],
+     "faults": []
+    }
+   },
+   {
+    "ui": "form",
+    "gives": {
+     "values": {
+      "goal": "Move the store to the new schema",
+      "leader": "claude",
+      "worker": "codex",
+      "verify": false
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:leader"
+    },
+    "gives": {
+     "pane": "p1"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:verifier"
+    },
+    "gives": {
+     "pane": "p9"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:readers"
+    },
+    "gives": {
+     "pane": "p2",
+     "worktree": {
+      "path": "/work/app.1-readers",
+      "branch": "swarm/1-readers"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:guide"
+    },
+    "gives": {
+     "pane": "p3",
+     "worktree": {
+      "path": "/work/app.1-guide",
+      "branch": "swarm/1-guide"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:tests"
+    },
+    "gives": {
+     "pane": "p4",
+     "worktree": {
+      "path": "/work/app.1-tests",
+      "branch": "swarm/1-tests"
+     }
+    }
+   },
+   {
+    "call": "agent.send",
+    "gives": {
+     "id": "m",
+     "state": "queued"
+    }
+   },
+   {
+    "call": "pane.close",
+    "gives": {}
+   }
+  ],
+  "steps": [
+   {
+    "action": "start",
+    "with": {
+     "cwd": "/work/app",
+     "session": "s1"
+    },
+    "want": [
+     {
+      "call": "agent.start",
+      "with": {
+       "tag": "1:leader",
+       "agent": "claude",
+       "cwd": "/work/app",
+       "where": "tab"
+      }
+     }
+    ]
+   },
+   {
+    "told": {
+     "tasks": [
+      {
+       "name": "readers",
+       "title": "Readers",
+       "words": "Do readers. Write only in readers/."
+      }
+     ]
+    },
+    "with": {
+     "pane": "p1",
+     "tag": "1:leader"
+    },
+    "want": [
+     {
+      "call": "agent.start",
+      "with": {
+       "tag": "1:readers",
+       "worktree": {
+        "branch": "swarm/1-readers"
+       }
+      }
+     },
+     {
+      "call": "agent.start",
+      "with": {
+       "tag": "1:readers",
+       "worktree": {
+        "branch": "swarm/1-readers-2"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "stop lets the agents go on, or closes them; no worktree is removed",
+  "answers": [
+   {
+    "ui": "pick",
+    "gives": "close"
+   },
+   {
+    "call": "agent.plan",
+    "gives": {
+     "agents": [
+      {
+       "id": "claude",
+       "title": "Claude Code",
+       "found": true,
+       "words": true
+      },
+      {
+       "id": "codex",
+       "title": "Codex",
+       "found": true,
+       "words": true
+      }
+     ],
+     "faults": []
+    }
+   },
+   {
+    "ui": "form",
+    "gives": {
+     "values": {
+      "goal": "Move the store to the new schema",
+      "leader": "claude",
+      "worker": "codex",
+      "verify": false
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:leader"
+    },
+    "gives": {
+     "pane": "p1"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:verifier"
+    },
+    "gives": {
+     "pane": "p9"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:readers"
+    },
+    "gives": {
+     "pane": "p2",
+     "worktree": {
+      "path": "/work/app.1-readers",
+      "branch": "swarm/1-readers"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:guide"
+    },
+    "gives": {
+     "pane": "p3",
+     "worktree": {
+      "path": "/work/app.1-guide",
+      "branch": "swarm/1-guide"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:tests"
+    },
+    "gives": {
+     "pane": "p4",
+     "worktree": {
+      "path": "/work/app.1-tests",
+      "branch": "swarm/1-tests"
+     }
+    }
+   },
+   {
+    "call": "agent.send",
+    "gives": {
+     "id": "m",
+     "state": "queued"
+    }
+   },
+   {
+    "call": "pane.close",
+    "gives": {}
+   }
+  ],
+  "steps": [
+   {
+    "action": "start",
+    "with": {
+     "cwd": "/work/app",
+     "session": "s1"
+    },
+    "want": [
+     {
+      "call": "agent.start",
+      "with": {
+       "tag": "1:leader",
+       "agent": "claude",
+       "cwd": "/work/app",
+       "where": "tab"
+      }
+     }
+    ]
+   },
+   {
+    "told": {
+     "tasks": [
+      {
+       "name": "readers",
+       "title": "Readers",
+       "words": "Do readers. Write only in readers/."
+      }
+     ]
+    },
+    "with": {
+     "pane": "p1",
+     "tag": "1:leader"
+    }
+   },
+   {
+    "action": "stop",
+    "want": [
+     {
+      "ui": "pick"
+     },
+     {
+      "call": "pane.close",
+      "with": {
+       "pane": "p1"
+      }
+     },
+     {
+      "call": "pane.close",
+      "with": {
+       "pane": "p2"
+      }
+     }
+    ],
+    "not": [
+     {
+      "call": "worktree.remove"
+     }
+    ]
+   },
+   {
+    "told": {
+     "done": "x"
+    },
+    "with": {
+     "pane": "p2",
+     "tag": "1:readers"
+    },
+    "want": [
+     {
+      "reply": "The swarm was stopped: nothing more is taken."
+     }
+    ],
+    "not": [
+     {
+      "call": "agent.send"
+     }
+    ]
+   },
+   {
+    "event": "pane.program_status_changed",
+    "with": {
+     "pane": "p2",
+     "data": {
+      "id": "",
+      "tag": "1:readers",
+      "turn": 1,
+      "state": "idle"
+     }
+    },
+    "not": [
+     {
+      "call": "agent.send"
+     },
+     {
+      "call": "agent.start"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "stop and let them go on",
+  "answers": [
+   {
+    "ui": "pick",
+    "gives": "keep"
+   },
+   {
+    "call": "agent.plan",
+    "gives": {
+     "agents": [
+      {
+       "id": "claude",
+       "title": "Claude Code",
+       "found": true,
+       "words": true
+      },
+      {
+       "id": "codex",
+       "title": "Codex",
+       "found": true,
+       "words": true
+      }
+     ],
+     "faults": []
+    }
+   },
+   {
+    "ui": "form",
+    "gives": {
+     "values": {
+      "goal": "Move the store to the new schema",
+      "leader": "claude",
+      "worker": "codex",
+      "verify": false
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:leader"
+    },
+    "gives": {
+     "pane": "p1"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:verifier"
+    },
+    "gives": {
+     "pane": "p9"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:readers"
+    },
+    "gives": {
+     "pane": "p2",
+     "worktree": {
+      "path": "/work/app.1-readers",
+      "branch": "swarm/1-readers"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:guide"
+    },
+    "gives": {
+     "pane": "p3",
+     "worktree": {
+      "path": "/work/app.1-guide",
+      "branch": "swarm/1-guide"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:tests"
+    },
+    "gives": {
+     "pane": "p4",
+     "worktree": {
+      "path": "/work/app.1-tests",
+      "branch": "swarm/1-tests"
+     }
+    }
+   },
+   {
+    "call": "agent.send",
+    "gives": {
+     "id": "m",
+     "state": "queued"
+    }
+   },
+   {
+    "call": "pane.close",
+    "gives": {}
+   }
+  ],
+  "steps": [
+   {
+    "action": "start",
+    "with": {
+     "cwd": "/work/app",
+     "session": "s1"
+    },
+    "want": [
+     {
+      "call": "agent.start",
+      "with": {
+       "tag": "1:leader",
+       "agent": "claude",
+       "cwd": "/work/app",
+       "where": "tab"
+      }
+     }
+    ]
+   },
+   {
+    "told": {
+     "tasks": [
+      {
+       "name": "readers",
+       "title": "Readers",
+       "words": "Do readers. Write only in readers/."
+      }
+     ]
+    },
+    "with": {
+     "pane": "p1",
+     "tag": "1:leader"
+    }
+   },
+   {
+    "action": "stop",
+    "want": [
+     {
+      "ui": "pick"
+     }
+    ],
+    "not": [
+     {
+      "call": "pane.close"
+     }
+    ]
+   },
+   {
+    "event": "pane.program_status_changed",
+    "with": {
+     "pane": "p1",
+     "data": {
+      "id": "",
+      "tag": "1:leader",
+      "turn": 1,
+      "state": "idle"
+     }
+    },
+    "not": [
+     {
+      "call": "agent.send"
+     },
+     {
+      "call": "agent.start"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "a second swarm is not started beside a running one",
+  "answers": [
+   {
+    "call": "agent.plan",
+    "gives": {
+     "agents": [
+      {
+       "id": "claude",
+       "title": "Claude Code",
+       "found": true,
+       "words": true
+      },
+      {
+       "id": "codex",
+       "title": "Codex",
+       "found": true,
+       "words": true
+      }
+     ],
+     "faults": []
+    }
+   },
+   {
+    "ui": "form",
+    "gives": {
+     "values": {
+      "goal": "Move the store to the new schema",
+      "leader": "claude",
+      "worker": "codex",
+      "verify": false
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:leader"
+    },
+    "gives": {
+     "pane": "p1"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:verifier"
+    },
+    "gives": {
+     "pane": "p9"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:readers"
+    },
+    "gives": {
+     "pane": "p2",
+     "worktree": {
+      "path": "/work/app.1-readers",
+      "branch": "swarm/1-readers"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:guide"
+    },
+    "gives": {
+     "pane": "p3",
+     "worktree": {
+      "path": "/work/app.1-guide",
+      "branch": "swarm/1-guide"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:tests"
+    },
+    "gives": {
+     "pane": "p4",
+     "worktree": {
+      "path": "/work/app.1-tests",
+      "branch": "swarm/1-tests"
+     }
+    }
+   },
+   {
+    "call": "agent.send",
+    "gives": {
+     "id": "m",
+     "state": "queued"
+    }
+   },
+   {
+    "call": "pane.close",
+    "gives": {}
+   }
+  ],
+  "steps": [
+   {
+    "action": "start",
+    "with": {
+     "cwd": "/work/app",
+     "session": "s1"
+    },
+    "want": [
+     {
+      "call": "agent.start",
+      "with": {
+       "tag": "1:leader",
+       "agent": "claude",
+       "cwd": "/work/app",
+       "where": "tab"
+      }
+     }
+    ]
+   },
+   {
+    "action": "start",
+    "with": {
+     "cwd": "/work/app",
+     "session": "s1"
+    },
+    "fails": "a swarm is running",
+    "not": [
+     {
+      "call": "agent.start"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "a folder a worktree cannot be made of stops the start before anything runs",
+  "answers": [
+   {
+    "call": "agent.plan",
+    "with": {
+     "agent": "claude"
+    },
+    "gives": {
+     "faults": [
+      {
+       "code": "not_a_repository",
+       "param": "cwd",
+       "message": "not a repository"
+      }
+     ]
+    }
+   },
+   {
+    "call": "agent.plan",
+    "gives": {
+     "agents": [
+      {
+       "id": "claude",
+       "title": "Claude Code",
+       "found": true,
+       "words": true
+      },
+      {
+       "id": "codex",
+       "title": "Codex",
+       "found": true,
+       "words": true
+      }
+     ],
+     "faults": []
+    }
+   },
+   {
+    "ui": "form",
+    "gives": {
+     "values": {
+      "goal": "Move the store to the new schema",
+      "leader": "claude",
+      "worker": "codex",
+      "verify": false
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:leader"
+    },
+    "gives": {
+     "pane": "p1"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:verifier"
+    },
+    "gives": {
+     "pane": "p9"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:readers"
+    },
+    "gives": {
+     "pane": "p2",
+     "worktree": {
+      "path": "/work/app.1-readers",
+      "branch": "swarm/1-readers"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:guide"
+    },
+    "gives": {
+     "pane": "p3",
+     "worktree": {
+      "path": "/work/app.1-guide",
+      "branch": "swarm/1-guide"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:tests"
+    },
+    "gives": {
+     "pane": "p4",
+     "worktree": {
+      "path": "/work/app.1-tests",
+      "branch": "swarm/1-tests"
+     }
+    }
+   },
+   {
+    "call": "agent.send",
+    "gives": {
+     "id": "m",
+     "state": "queued"
+    }
+   },
+   {
+    "call": "pane.close",
+    "gives": {}
+   }
+  ],
+  "steps": [
+   {
+    "action": "start",
+    "with": {
+     "cwd": "/tmp/x",
+     "session": "s1"
+    },
+    "fails": "not a repository",
+    "not": [
+     {
+      "call": "agent.start"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "after a restart a pane that is not back yet is looked for once more",
+  "storage": {
+   "swarm": {
+    "n": 1,
+    "goal": "G",
+    "cwd": "/work/app",
+    "session": "s1",
+    "began": 1767225600,
+    "status": "running",
+    "agents": {
+     "leader": "claude",
+     "worker": "codex"
+    },
+    "verify": false,
+    "members": [
+     {
+      "name": "leader",
+      "role": "leader",
+      "agent": "claude",
+      "status": "here",
+      "pane": "p1",
+      "turn": 1,
+      "inbox": []
+     },
+     {
+      "name": "readers",
+      "role": "worker",
+      "agent": "codex",
+      "status": "here",
+      "pane": "p2",
+      "turn": 0,
+      "inbox": [],
+      "task": "readers",
+      "flight": {
+       "kind": "first",
+       "items": [],
+       "turn": 0
+      }
+     },
+     {
+      "name": "guide",
+      "role": "worker",
+      "agent": "codex",
+      "status": "here",
+      "pane": "p3",
+      "turn": 0,
+      "inbox": [],
+      "task": "guide",
+      "flight": {
+       "kind": "first",
+       "items": [],
+       "turn": 0
+      }
+     }
+    ],
+    "tasks": [
+     {
+      "name": "readers",
+      "title": "Readers",
+      "words": "w",
+      "state": "working",
+      "done": "Done while you were off."
+     },
+     {
+      "name": "guide",
+      "title": "Guide",
+      "words": "w",
+      "state": "working"
+     }
+    ],
+    "posts": [],
+    "last_post": 0,
+    "pairs": {},
+    "shut": {},
+    "notices": [],
+    "used": {
+     "starts": 3,
+     "turns": 3
+    }
+   }
+  },
+  "answers": [
+   {
+    "call": "pane.list",
+    "gives": {
+     "panes": [
+      {
+       "id": "p1",
+       "state": "running"
+      }
+     ]
+    }
+   },
+   {
+    "call": "pane.list",
+    "gives": {
+     "panes": [
+      {
+       "id": "p1",
+       "state": "running"
+      },
+      {
+       "id": "p2",
+       "state": "running"
+      },
+      {
+       "id": "p3",
+       "state": "running"
+      }
+     ]
+    }
+   },
+   {
+    "call": "agents.list",
+    "gives": {
+     "panes": []
+    }
+   },
+   {
+    "call": "agent.send",
+    "gives": {
+     "id": "m",
+     "state": "queued"
+    }
+   }
+  ],
+  "steps": [
+   {
+    "start": true
+   },
+   {
+    "wait": 1,
+    "want": [
+     {
+      "call": "pane.list"
+     }
+    ],
+    "not": [
+     {
+      "call": "agent.send"
+     },
+     {
+      "ui": "notice"
+     }
+    ]
+   },
+   {
+    "wait": 21,
+    "want": [
+     {
+      "call": "pane.list"
+     }
+    ],
+    "not": [
+     {
+      "call": "agent.send"
+     },
+     {
+      "ui": "notice"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "a pane that is still not there at the second look is gone",
+  "storage": {
+   "swarm": {
+    "n": 1,
+    "goal": "G",
+    "cwd": "/work/app",
+    "session": "s1",
+    "began": 1767225600,
+    "status": "running",
+    "agents": {
+     "leader": "claude",
+     "worker": "codex"
+    },
+    "verify": false,
+    "members": [
+     {
+      "name": "leader",
+      "role": "leader",
+      "agent": "claude",
+      "status": "here",
+      "pane": "p1",
+      "turn": 1,
+      "inbox": []
+     },
+     {
+      "name": "readers",
+      "role": "worker",
+      "agent": "codex",
+      "status": "here",
+      "pane": "p2",
+      "turn": 0,
+      "inbox": [],
+      "task": "readers",
+      "flight": {
+       "kind": "first",
+       "items": [],
+       "turn": 0
+      }
+     },
+     {
+      "name": "guide",
+      "role": "worker",
+      "agent": "codex",
+      "status": "here",
+      "pane": "p3",
+      "turn": 0,
+      "inbox": [],
+      "task": "guide",
+      "flight": {
+       "kind": "first",
+       "items": [],
+       "turn": 0
+      }
+     }
+    ],
+    "tasks": [
+     {
+      "name": "readers",
+      "title": "Readers",
+      "words": "w",
+      "state": "working",
+      "done": "Done while you were off."
+     },
+     {
+      "name": "guide",
+      "title": "Guide",
+      "words": "w",
+      "state": "working"
+     }
+    ],
+    "posts": [],
+    "last_post": 0,
+    "pairs": {},
+    "shut": {},
+    "notices": [],
+    "used": {
+     "starts": 3,
+     "turns": 3
+    }
+   }
+  },
+  "answers": [
+   {
+    "call": "pane.list",
+    "gives": {
+     "panes": [
+      {
+       "id": "p1",
+       "state": "running"
+      },
+      {
+       "id": "p2",
+       "state": "running"
+      }
+     ]
+    }
+   },
+   {
+    "call": "agents.list",
+    "gives": {
+     "panes": []
+    }
+   },
+   {
+    "call": "agent.send",
+    "gives": {
+     "id": "m",
+     "state": "queued"
+    }
+   }
+  ],
+  "steps": [
+   {
+    "start": true
+   },
+   {
+    "wait": 1,
+    "not": [
+     {
+      "call": "agent.send"
+     }
+    ]
+   },
+   {
+    "wait": 21,
+    "want": [
+     {
+      "call": "agent.send",
+      "with": {
+       "pane": "p1"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "a pane that takes no words for two minutes is given up: the plain shell of a failed resume",
+  "answers": [
+   {
+    "call": "agent.plan",
+    "gives": {
+     "agents": [
+      {
+       "id": "claude",
+       "title": "Claude Code",
+       "found": true,
+       "words": true
+      },
+      {
+       "id": "codex",
+       "title": "Codex",
+       "found": true,
+       "words": true
+      }
+     ],
+     "faults": []
+    }
+   },
+   {
+    "ui": "form",
+    "gives": {
+     "values": {
+      "goal": "Move the store to the new schema",
+      "leader": "claude",
+      "worker": "codex",
+      "verify": false
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:leader"
+    },
+    "gives": {
+     "pane": "p1"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:verifier"
+    },
+    "gives": {
+     "pane": "p9"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:readers"
+    },
+    "gives": {
+     "pane": "p2",
+     "worktree": {
+      "path": "/work/app.1-readers",
+      "branch": "swarm/1-readers"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:guide"
+    },
+    "gives": {
+     "pane": "p3",
+     "worktree": {
+      "path": "/work/app.1-guide",
+      "branch": "swarm/1-guide"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:tests"
+    },
+    "gives": {
+     "pane": "p4",
+     "worktree": {
+      "path": "/work/app.1-tests",
+      "branch": "swarm/1-tests"
+     }
+    }
+   },
+   {
+    "call": "agent.send",
+    "gives": {
+     "id": "m",
+     "state": "queued"
+    },
+    "with": {
+     "pane": "p1"
+    }
+   },
+   {
+    "call": "pane.close",
+    "gives": {}
+   },
+   {
+    "call": "agent.send",
+    "with": {
+     "pane": "p2"
+    },
+    "fails": "cannot_send: the program has bracketed paste off"
+   }
+  ],
+  "steps": [
+   {
+    "action": "start",
+    "with": {
+     "cwd": "/work/app",
+     "session": "s1"
+    },
+    "want": [
+     {
+      "call": "agent.start",
+      "with": {
+       "tag": "1:leader",
+       "agent": "claude",
+       "cwd": "/work/app",
+       "where": "tab"
+      }
+     }
+    ]
+   },
+   {
+    "told": {
+     "tasks": [
+      {
+       "name": "readers",
+       "title": "Readers",
+       "words": "Do readers. Write only in readers/."
+      }
+     ]
+    },
+    "with": {
+     "pane": "p1",
+     "tag": "1:leader"
+    }
+   },
+   {
+    "event": "pane.program_status_changed",
+    "with": {
+     "pane": "p1",
+     "data": {
+      "id": "",
+      "tag": "1:leader",
+      "turn": 1,
+      "state": "idle"
+     }
+    }
+   },
+   {
+    "event": "pane.restored",
+    "with": {
+     "pane": "p2",
+     "data": {
+      "how": "resume"
+     }
+    },
+    "want": [
+     {
+      "call": "agent.send",
+      "with": {
+       "pane": "p2"
+      }
+     }
+    ]
+   },
+   {
+    "wait": 16,
+    "not": [
+     {
+      "call": "agent.send",
+      "with": {
+       "pane": "p1"
+      }
+     }
+    ]
+   },
+   {
+    "wait": 16,
+    "not": [
+     {
+      "call": "agent.send",
+      "with": {
+       "pane": "p1"
+      }
+     }
+    ]
+   },
+   {
+    "wait": 16,
+    "not": [
+     {
+      "call": "agent.send",
+      "with": {
+       "pane": "p1"
+      }
+     }
+    ]
+   },
+   {
+    "wait": 16,
+    "not": [
+     {
+      "call": "agent.send",
+      "with": {
+       "pane": "p1"
+      }
+     }
+    ]
+   },
+   {
+    "wait": 16,
+    "not": [
+     {
+      "call": "agent.send",
+      "with": {
+       "pane": "p1"
+      }
+     }
+    ]
+   },
+   {
+    "wait": 16,
+    "not": [
+     {
+      "call": "agent.send",
+      "with": {
+       "pane": "p1"
+      }
+     }
+    ]
+   },
+   {
+    "wait": 16,
+    "want": [
+     {
+      "call": "agent.send",
+      "with": {
+       "pane": "p1"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "a message that was not taken is not sent again: the person is told",
+  "answers": [
+   {
+    "call": "agent.plan",
+    "gives": {
+     "agents": [
+      {
+       "id": "claude",
+       "title": "Claude Code",
+       "found": true,
+       "words": true
+      },
+      {
+       "id": "codex",
+       "title": "Codex",
+       "found": true,
+       "words": true
+      }
+     ],
+     "faults": []
+    }
+   },
+   {
+    "ui": "form",
+    "gives": {
+     "values": {
+      "goal": "Move the store to the new schema",
+      "leader": "claude",
+      "worker": "codex",
+      "verify": false
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:leader"
+    },
+    "gives": {
+     "pane": "p1"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:verifier"
+    },
+    "gives": {
+     "pane": "p9"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:readers"
+    },
+    "gives": {
+     "pane": "p2",
+     "worktree": {
+      "path": "/work/app.1-readers",
+      "branch": "swarm/1-readers"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:guide"
+    },
+    "gives": {
+     "pane": "p3",
+     "worktree": {
+      "path": "/work/app.1-guide",
+      "branch": "swarm/1-guide"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:tests"
+    },
+    "gives": {
+     "pane": "p4",
+     "worktree": {
+      "path": "/work/app.1-tests",
+      "branch": "swarm/1-tests"
+     }
+    }
+   },
+   {
+    "call": "agent.send",
+    "gives": {
+     "id": "m",
+     "state": "queued"
+    }
+   },
+   {
+    "call": "pane.close",
+    "gives": {}
+   }
+  ],
+  "steps": [
+   {
+    "action": "start",
+    "with": {
+     "cwd": "/work/app",
+     "session": "s1"
+    },
+    "want": [
+     {
+      "call": "agent.start",
+      "with": {
+       "tag": "1:leader",
+       "agent": "claude",
+       "cwd": "/work/app",
+       "where": "tab"
+      }
+     }
+    ]
+   },
+   {
+    "told": {
+     "tasks": [
+      {
+       "name": "readers",
+       "title": "Readers",
+       "words": "Do readers. Write only in readers/."
+      }
+     ]
+    },
+    "with": {
+     "pane": "p1",
+     "tag": "1:leader"
+    }
+   },
+   {
+    "event": "pane.program_status_changed",
+    "with": {
+     "pane": "p1",
+     "data": {
+      "id": "",
+      "tag": "1:leader",
+      "turn": 1,
+      "state": "idle"
+     }
+    }
+   },
+   {
+    "told": {
+     "done": "Done."
+    },
+    "with": {
+     "pane": "p2",
+     "tag": "1:readers"
+    }
+   },
+   {
+    "event": "pane.program_status_changed",
+    "with": {
+     "pane": "p2",
+     "data": {
+      "id": "",
+      "tag": "1:readers",
+      "turn": 1,
+      "state": "idle"
+     }
+    },
+    "want": [
+     {
+      "call": "agent.send",
+      "with": {
+       "pane": "p1"
+      }
+     }
+    ]
+   },
+   {
+    "event": "agent.message",
+    "with": {
+     "pane": "p1",
+     "data": {
+      "id": "m",
+      "state": "not_taken",
+      "tag": "1:leader",
+      "turn": 1
+     }
+    },
+    "want": [
+     {
+      "ui": "notice",
+      "view": {
+       "title": "leader did not take a message"
+      }
+     }
+    ]
+   },
+   {
+    "wait": 16,
+    "not": [
+     {
+      "call": "agent.send",
+      "with": {
+       "pane": "p1"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "a turn count that went back is a server that restarted",
+  "answers": [
+   {
+    "call": "agent.plan",
+    "gives": {
+     "agents": [
+      {
+       "id": "claude",
+       "title": "Claude Code",
+       "found": true,
+       "words": true
+      },
+      {
+       "id": "codex",
+       "title": "Codex",
+       "found": true,
+       "words": true
+      }
+     ],
+     "faults": []
+    }
+   },
+   {
+    "ui": "form",
+    "gives": {
+     "values": {
+      "goal": "Move the store to the new schema",
+      "leader": "claude",
+      "worker": "codex",
+      "verify": false
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:leader"
+    },
+    "gives": {
+     "pane": "p1"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:verifier"
+    },
+    "gives": {
+     "pane": "p9"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:readers"
+    },
+    "gives": {
+     "pane": "p2",
+     "worktree": {
+      "path": "/work/app.1-readers",
+      "branch": "swarm/1-readers"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:guide"
+    },
+    "gives": {
+     "pane": "p3",
+     "worktree": {
+      "path": "/work/app.1-guide",
+      "branch": "swarm/1-guide"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:tests"
+    },
+    "gives": {
+     "pane": "p4",
+     "worktree": {
+      "path": "/work/app.1-tests",
+      "branch": "swarm/1-tests"
+     }
+    }
+   },
+   {
+    "call": "agent.send",
+    "gives": {
+     "id": "m",
+     "state": "queued"
+    }
+   },
+   {
+    "call": "pane.close",
+    "gives": {}
+   }
+  ],
+  "steps": [
+   {
+    "action": "start",
+    "with": {
+     "cwd": "/work/app",
+     "session": "s1"
+    },
+    "want": [
+     {
+      "call": "agent.start",
+      "with": {
+       "tag": "1:leader",
+       "agent": "claude",
+       "cwd": "/work/app",
+       "where": "tab"
+      }
+     }
+    ]
+   },
+   {
+    "told": {
+     "tasks": [
+      {
+       "name": "readers",
+       "title": "Readers",
+       "words": "Do readers. Write only in readers/."
+      }
+     ]
+    },
+    "with": {
+     "pane": "p1",
+     "tag": "1:leader"
+    }
+   },
+   {
+    "event": "pane.program_status_changed",
+    "with": {
+     "pane": "p1",
+     "data": {
+      "id": "",
+      "tag": "1:leader",
+      "turn": 1,
+      "state": "idle"
+     }
+    }
+   },
+   {
+    "event": "pane.program_status_changed",
+    "with": {
+     "pane": "p2",
+     "data": {
+      "id": "",
+      "tag": "1:readers",
+      "turn": 1,
+      "state": "idle"
+     }
+    },
+    "want": [
+     {
+      "call": "agent.send",
+      "with": {
+       "pane": "p2"
+      }
+     }
+    ]
+   },
+   {
+    "event": "agent.message",
+    "with": {
+     "pane": "p2",
+     "data": {
+      "id": "m",
+      "state": "done",
+      "tag": "1:readers",
+      "turn": 2
+     }
+    }
+   },
+   {
+    "told": {
+     "to": "readers",
+     "text": "Hurry."
+    },
+    "with": {
+     "pane": "p1",
+     "tag": "1:leader"
+    }
+   },
+   {
+    "event": "pane.program_status_changed",
+    "with": {
+     "pane": "p2",
+     "data": {
+      "id": "",
+      "tag": "1:readers",
+      "turn": 0,
+      "state": "idle"
+     }
+    },
+    "want": [
+     {
+      "call": "agent.send",
+      "with": {
+       "pane": "p2"
+      }
+     }
+    ]
+   },
+   {
+    "event": "pane.program_status_changed",
+    "with": {
+     "pane": "p2",
+     "data": {
+      "id": "",
+      "tag": "1:readers",
+      "turn": 0,
+      "state": "idle"
+     }
+    },
+    "not": [
+     {
+      "call": "agent.send"
+     }
+    ]
+   }
+  ]
+ }
+]

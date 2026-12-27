@@ -1,0 +1,65 @@
+{
+  "id": "swarm",
+  "name": "Swarm",
+  "version": "0.1.0",
+  "api": 1,
+  "about": "Several coding agents on one goal: one divides the work, others do it",
+  "license": "MIT",
+  "permissions": ["agents.start"],
+  "activate": [
+    "start",
+    "event:pane.program_status_changed",
+    "event:pane.restored",
+    "event:pane.exited",
+    "event:pane.closed",
+    "event:agent.message"
+  ],
+  "actions": [
+    {"id": "start", "title": "Start a swarm…", "icon": "swarm"},
+    {"id": "answer", "title": "Answer the swarm", "icon": "swarm"},
+    {"id": "stop", "title": "Stop the swarm", "icon": "swarm"}
+  ],
+  "panel": {"title": "Swarm", "icon": "swarm"},
+  "icons": {"swarm": "icons/swarm.svg"},
+  "settings": [
+    {
+      "key": "mode",
+      "type": "choice",
+      "title": "Workers work",
+      "choices": ["side by side", "one by one"]
+    },
+    {
+      "key": "workers",
+      "type": "number",
+      "title": "Workers at work at once",
+      "default": 3,
+      "min": 1,
+      "max": 6,
+      "when": {"key": "mode", "value": "side by side"}
+    },
+    {
+      "key": "minutes",
+      "type": "number",
+      "title": "Budget: minutes",
+      "default": 60,
+      "min": 5,
+      "max": 1440
+    },
+    {
+      "key": "starts",
+      "type": "number",
+      "title": "Budget: agents started",
+      "default": 12,
+      "min": 2,
+      "max": 100
+    },
+    {
+      "key": "turns",
+      "type": "number",
+      "title": "Budget: turns of agents",
+      "default": 60,
+      "min": 5,
+      "max": 1000
+    }
+  ]
+}

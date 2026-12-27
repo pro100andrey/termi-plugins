@@ -1,5 +1,6 @@
 {
   "plugins": [
-    {"id": "tm", "path": "plugins/tm"}
+    {"id": "tm", "path": "plugins/tm"},
+    {"id": "swarm", "path": "plugins/swarm"}
   ]
 }

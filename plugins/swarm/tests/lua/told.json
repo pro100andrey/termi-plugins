@@ -1,0 +1,3700 @@
+[
+ {
+  "name": "what is malformed is answered with what is wrong and the right form",
+  "answers": [
+   {
+    "call": "agent.plan",
+    "gives": {
+     "agents": [
+      {
+       "id": "claude",
+       "title": "Claude Code",
+       "found": true,
+       "words": true
+      },
+      {
+       "id": "codex",
+       "title": "Codex",
+       "found": true,
+       "words": true
+      }
+     ],
+     "faults": []
+    }
+   },
+   {
+    "ui": "form",
+    "gives": {
+     "values": {
+      "goal": "Move the store to the new schema",
+      "leader": "claude",
+      "worker": "codex",
+      "verify": false
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:leader"
+    },
+    "gives": {
+     "pane": "p1"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:verifier"
+    },
+    "gives": {
+     "pane": "p9"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:readers"
+    },
+    "gives": {
+     "pane": "p2",
+     "worktree": {
+      "path": "/work/app.1-readers",
+      "branch": "swarm/1-readers"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:guide"
+    },
+    "gives": {
+     "pane": "p3",
+     "worktree": {
+      "path": "/work/app.1-guide",
+      "branch": "swarm/1-guide"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:tests"
+    },
+    "gives": {
+     "pane": "p4",
+     "worktree": {
+      "path": "/work/app.1-tests",
+      "branch": "swarm/1-tests"
+     }
+    }
+   },
+   {
+    "call": "agent.send",
+    "gives": {
+     "id": "m",
+     "state": "queued"
+    }
+   },
+   {
+    "call": "pane.close",
+    "gives": {}
+   }
+  ],
+  "steps": [
+   {
+    "action": "start",
+    "with": {
+     "cwd": "/work/app",
+     "session": "s1"
+    },
+    "want": [
+     {
+      "call": "agent.start",
+      "with": {
+       "tag": "1:leader",
+       "agent": "claude",
+       "cwd": "/work/app",
+       "where": "tab"
+      }
+     }
+    ]
+   },
+   {
+    "told": "please start",
+    "with": {
+     "pane": "p1",
+     "tag": "1:leader"
+    },
+    "want": [
+     {
+      "reply": "Not taken: that is no JSON object. For example: termi plugin tell swarm '{\"tasks\":[{\"name\":\"readers\",\"title\":\"Move the readers\",\"words\":\"In lib/store/ …\"}]}'"
+     }
+    ]
+   },
+   {
+    "told": {
+     "done": "x"
+    },
+    "with": {
+     "pane": "p1",
+     "tag": "1:leader"
+    },
+    "want": [
+     {
+      "reply": "Not taken: that is not for a leader; you have tasks, pass, back, to, read. For example: termi plugin tell swarm '{\"tasks\":[{\"name\":\"readers\",\"title\":\"Move the readers\",\"words\":\"In lib/store/ …\"}]}'"
+     }
+    ]
+   },
+   {
+    "told": {
+     "tasks": [
+      {
+       "name": "../x",
+       "title": "X",
+       "words": "Do ../x. Write only in ../x/."
+      }
+     ]
+    },
+    "with": {
+     "pane": "p1",
+     "tag": "1:leader"
+    },
+    "want": [
+     {
+      "reply": "Not taken: task 1: name is 1 to 24 of a-z, 0-9 and -, beginning with a letter, and not leader, verifier or you. For example: termi plugin tell swarm '{\"tasks\":[{\"name\":\"readers\",\"title\":\"Move the readers\",\"words\":\"In lib/store/ …\"}]}'"
+     }
+    ],
+    "not": [
+     {
+      "call": "agent.start"
+     }
+    ]
+   },
+   {
+    "told": {
+     "tasks": [
+      {
+       "name": "a",
+       "title": "A",
+       "words": "Do a. Write only in a/."
+      },
+      {
+       "name": "a",
+       "title": "B",
+       "words": "Do a. Write only in a/."
+      }
+     ]
+    },
+    "with": {
+     "pane": "p1",
+     "tag": "1:leader"
+    },
+    "want": [
+     {
+      "reply": "Not taken: task 2: there is a task a. For example: termi plugin tell swarm '{\"tasks\":[{\"name\":\"readers\",\"title\":\"Move the readers\",\"words\":\"In lib/store/ …\"}]}'"
+     }
+    ],
+    "not": [
+     {
+      "call": "agent.start"
+     }
+    ]
+   },
+   {
+    "told": {
+     "to": [
+      "bob"
+     ],
+     "text": "hi"
+    },
+    "with": {
+     "pane": "p1",
+     "tag": "1:leader"
+    },
+    "want": [
+     {
+      "reply": "Not taken: there is nobody called bob; there are you, leader. For example: termi plugin tell swarm '{\"to\":[\"leader\"],\"text\":\"store.dart needs schema.dart too\"}'"
+     }
+    ],
+    "not": [
+     {
+      "call": "agent.send"
+     }
+    ]
+   },
+   {
+    "told": {
+     "pass": "ghost"
+    },
+    "with": {
+     "pane": "p1",
+     "tag": "1:leader"
+    },
+    "want": [
+     {
+      "reply": "Not taken: there is no such task; the tasks are none yet. For example: termi plugin tell swarm '{\"pass\":\"readers\"}'"
+     }
+    ]
+   },
+   {
+    "told": {
+     "read": 9
+    },
+    "with": {
+     "pane": "p1",
+     "tag": "1:leader"
+    },
+    "want": [
+     {
+      "reply": "Not taken: there is no post of that number; the board keeps the newest 200, up to #0. For example: termi plugin tell swarm '{\"read\":4}'"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "an older post is read, and a pane that is no member's is told so",
+  "answers": [
+   {
+    "call": "agent.plan",
+    "gives": {
+     "agents": [
+      {
+       "id": "claude",
+       "title": "Claude Code",
+       "found": true,
+       "words": true
+      },
+      {
+       "id": "codex",
+       "title": "Codex",
+       "found": true,
+       "words": true
+      }
+     ],
+     "faults": []
+    }
+   },
+   {
+    "ui": "form",
+    "gives": {
+     "values": {
+      "goal": "Move the store to the new schema",
+      "leader": "claude",
+      "worker": "codex",
+      "verify": false
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:leader"
+    },
+    "gives": {
+     "pane": "p1"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:verifier"
+    },
+    "gives": {
+     "pane": "p9"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:readers"
+    },
+    "gives": {
+     "pane": "p2",
+     "worktree": {
+      "path": "/work/app.1-readers",
+      "branch": "swarm/1-readers"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:guide"
+    },
+    "gives": {
+     "pane": "p3",
+     "worktree": {
+      "path": "/work/app.1-guide",
+      "branch": "swarm/1-guide"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:tests"
+    },
+    "gives": {
+     "pane": "p4",
+     "worktree": {
+      "path": "/work/app.1-tests",
+      "branch": "swarm/1-tests"
+     }
+    }
+   },
+   {
+    "call": "agent.send",
+    "gives": {
+     "id": "m",
+     "state": "queued"
+    }
+   },
+   {
+    "call": "pane.close",
+    "gives": {}
+   }
+  ],
+  "steps": [
+   {
+    "action": "start",
+    "with": {
+     "cwd": "/work/app",
+     "session": "s1"
+    },
+    "want": [
+     {
+      "call": "agent.start",
+      "with": {
+       "tag": "1:leader",
+       "agent": "claude",
+       "cwd": "/work/app",
+       "where": "tab"
+      }
+     }
+    ]
+   },
+   {
+    "told": {
+     "to": [
+      "you"
+     ],
+     "text": "Two parts."
+    },
+    "with": {
+     "pane": "p1",
+     "tag": "1:leader"
+    },
+    "want": [
+     {
+      "ui": "notice",
+      "view": {
+       "title": "leader writes to you"
+      }
+     },
+     {
+      "reply": "Posted as #1."
+     }
+    ],
+    "not": [
+     {
+      "call": "agent.send"
+     }
+    ]
+   },
+   {
+    "told": {
+     "read": 1
+    },
+    "with": {
+     "pane": "p1",
+     "tag": "1:leader"
+    },
+    "want": [
+     {
+      "reply": "#1 from leader to you:\n  Two parts."
+     }
+    ]
+   },
+   {
+    "told": "hi",
+    "with": {
+     "pane": "p77",
+     "tag": "1:readers"
+    },
+    "want": [
+     {
+      "reply": "No swarm here has you as a member."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "two that only answer each other are stopped after 6 posts, and go on if the person says so",
+  "answers": [
+   {
+    "ui": "pick",
+    "gives": null
+   },
+   {
+    "call": "agent.plan",
+    "gives": {
+     "agents": [
+      {
+       "id": "claude",
+       "title": "Claude Code",
+       "found": true,
+       "words": true
+      },
+      {
+       "id": "codex",
+       "title": "Codex",
+       "found": true,
+       "words": true
+      }
+     ],
+     "faults": []
+    }
+   },
+   {
+    "ui": "form",
+    "gives": {
+     "values": {
+      "goal": "Move the store to the new schema",
+      "leader": "claude",
+      "worker": "codex",
+      "verify": false
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:leader"
+    },
+    "gives": {
+     "pane": "p1"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:verifier"
+    },
+    "gives": {
+     "pane": "p9"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:readers"
+    },
+    "gives": {
+     "pane": "p2",
+     "worktree": {
+      "path": "/work/app.1-readers",
+      "branch": "swarm/1-readers"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:guide"
+    },
+    "gives": {
+     "pane": "p3",
+     "worktree": {
+      "path": "/work/app.1-guide",
+      "branch": "swarm/1-guide"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:tests"
+    },
+    "gives": {
+     "pane": "p4",
+     "worktree": {
+      "path": "/work/app.1-tests",
+      "branch": "swarm/1-tests"
+     }
+    }
+   },
+   {
+    "call": "agent.send",
+    "gives": {
+     "id": "m",
+     "state": "queued"
+    }
+   },
+   {
+    "call": "pane.close",
+    "gives": {}
+   }
+  ],
+  "steps": [
+   {
+    "action": "start",
+    "with": {
+     "cwd": "/work/app",
+     "session": "s1"
+    },
+    "want": [
+     {
+      "call": "agent.start",
+      "with": {
+       "tag": "1:leader",
+       "agent": "claude",
+       "cwd": "/work/app",
+       "where": "tab"
+      }
+     }
+    ]
+   },
+   {
+    "told": {
+     "tasks": [
+      {
+       "name": "readers",
+       "title": "Readers",
+       "words": "Do readers. Write only in readers/."
+      }
+     ]
+    },
+    "with": {
+     "pane": "p1",
+     "tag": "1:leader"
+    }
+   },
+   {
+    "event": "pane.program_status_changed",
+    "with": {
+     "pane": "p1",
+     "data": {
+      "id": "",
+      "tag": "1:leader",
+      "turn": 1,
+      "state": "idle"
+     }
+    }
+   },
+   {
+    "told": {
+     "to": "leader",
+     "text": "1"
+    },
+    "with": {
+     "pane": "p2",
+     "tag": "1:readers"
+    }
+   },
+   {
+    "told": {
+     "to": "readers",
+     "text": "2"
+    },
+    "with": {
+     "pane": "p1",
+     "tag": "1:leader"
+    }
+   },
+   {
+    "told": {
+     "to": "leader",
+     "text": "3"
+    },
+    "with": {
+     "pane": "p2",
+     "tag": "1:readers"
+    }
+   },
+   {
+    "told": {
+     "to": "readers",
+     "text": "4"
+    },
+    "with": {
+     "pane": "p1",
+     "tag": "1:leader"
+    }
+   },
+   {
+    "told": {
+     "to": "leader",
+     "text": "5"
+    },
+    "with": {
+     "pane": "p2",
+     "tag": "1:readers"
+    }
+   },
+   {
+    "told": {
+     "to": "readers",
+     "text": "6"
+    },
+    "with": {
+     "pane": "p1",
+     "tag": "1:leader"
+    },
+    "want": [
+     {
+      "reply": "Posted as #7."
+     }
+    ]
+   },
+   {
+    "told": {
+     "to": "leader",
+     "text": "7"
+    },
+    "with": {
+     "pane": "p2",
+     "tag": "1:readers"
+    },
+    "want": [
+     {
+      "ui": "notice",
+      "view": {
+       "title": "The swarm asks you"
+      }
+     },
+     {
+      "reply": "#8 is held: you two wrote 6 posts to each other, and the person is asked whether you may go on. End your turn."
+     }
+    ]
+   },
+   {
+    "event": "agent.message",
+    "with": {
+     "pane": "p1",
+     "data": {
+      "id": "m",
+      "state": "done",
+      "tag": "1:leader",
+      "turn": 2
+     }
+    },
+    "want": [
+     {
+      "call": "agent.send",
+      "with": {
+       "pane": "p1",
+       "text": "#4 from readers to leader:\n  3\n\n#6 from readers to leader:\n  5"
+      }
+     }
+    ]
+   },
+   {
+    "event": "agent.message",
+    "with": {
+     "pane": "p1",
+     "data": {
+      "id": "m",
+      "state": "done",
+      "tag": "1:leader",
+      "turn": 3
+     }
+    },
+    "not": [
+     {
+      "call": "agent.send"
+     }
+    ]
+   },
+   {
+    "press": "waiting",
+    "item": "q9",
+    "part": "button",
+    "want": [
+     {
+      "ui": "pick"
+     }
+    ]
+   },
+   {
+    "press": "board",
+    "item": "9",
+    "part": "buttons.1",
+    "want": [
+     {
+      "call": "agent.send",
+      "with": {
+       "pane": "p1",
+       "text": "#8 from readers to leader:\n  7"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "a question to the person has its answers as buttons, and the answer goes to who asked",
+  "answers": [
+   {
+    "call": "agent.plan",
+    "gives": {
+     "agents": [
+      {
+       "id": "claude",
+       "title": "Claude Code",
+       "found": true,
+       "words": true
+      },
+      {
+       "id": "codex",
+       "title": "Codex",
+       "found": true,
+       "words": true
+      }
+     ],
+     "faults": []
+    }
+   },
+   {
+    "ui": "form",
+    "gives": {
+     "values": {
+      "goal": "Move the store to the new schema",
+      "leader": "claude",
+      "worker": "codex",
+      "verify": false
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:leader"
+    },
+    "gives": {
+     "pane": "p1"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:verifier"
+    },
+    "gives": {
+     "pane": "p9"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:readers"
+    },
+    "gives": {
+     "pane": "p2",
+     "worktree": {
+      "path": "/work/app.1-readers",
+      "branch": "swarm/1-readers"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:guide"
+    },
+    "gives": {
+     "pane": "p3",
+     "worktree": {
+      "path": "/work/app.1-guide",
+      "branch": "swarm/1-guide"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:tests"
+    },
+    "gives": {
+     "pane": "p4",
+     "worktree": {
+      "path": "/work/app.1-tests",
+      "branch": "swarm/1-tests"
+     }
+    }
+   },
+   {
+    "call": "agent.send",
+    "gives": {
+     "id": "m",
+     "state": "queued"
+    }
+   },
+   {
+    "call": "pane.close",
+    "gives": {}
+   }
+  ],
+  "steps": [
+   {
+    "action": "start",
+    "with": {
+     "cwd": "/work/app",
+     "session": "s1"
+    },
+    "want": [
+     {
+      "call": "agent.start",
+      "with": {
+       "tag": "1:leader",
+       "agent": "claude",
+       "cwd": "/work/app",
+       "where": "tab"
+      }
+     }
+    ]
+   },
+   {
+    "told": {
+     "tasks": [
+      {
+       "name": "readers",
+       "title": "Readers",
+       "words": "Do readers. Write only in readers/."
+      }
+     ]
+    },
+    "with": {
+     "pane": "p1",
+     "tag": "1:leader"
+    }
+   },
+   {
+    "event": "pane.program_status_changed",
+    "with": {
+     "pane": "p1",
+     "data": {
+      "id": "",
+      "tag": "1:leader",
+      "turn": 1,
+      "state": "idle"
+     }
+    }
+   },
+   {
+    "told": {
+     "done": "Done."
+    },
+    "with": {
+     "pane": "p2",
+     "tag": "1:readers"
+    }
+   },
+   {
+    "event": "pane.program_status_changed",
+    "with": {
+     "pane": "p2",
+     "data": {
+      "id": "",
+      "tag": "1:readers",
+      "turn": 1,
+      "state": "idle"
+     }
+    },
+    "want": [
+     {
+      "call": "agent.send",
+      "with": {
+       "pane": "p1"
+      }
+     }
+    ]
+   },
+   {
+    "told": {
+     "to": [
+      "you"
+     ],
+     "text": "May swarm/1-readers go into main?",
+     "answers": [
+      "Let it in",
+      "Not yet"
+     ],
+     "about": "readers"
+    },
+    "with": {
+     "pane": "p1",
+     "tag": "1:leader"
+    },
+    "want": [
+     {
+      "ui": "notice",
+      "view": {
+       "title": "leader asks you"
+      }
+     },
+     {
+      "reply": "Asked as #3. End your turn: the answer comes to you as a message."
+     }
+    ]
+   },
+   {
+    "event": "agent.message",
+    "with": {
+     "pane": "p1",
+     "data": {
+      "id": "m",
+      "state": "done",
+      "tag": "1:leader",
+      "turn": 2
+     }
+    },
+    "not": [
+     {
+      "call": "agent.send"
+     }
+    ]
+   },
+   {
+    "shown": {
+     "cwd": "/work/app"
+    },
+    "want": [
+     {
+      "ui": "panel"
+     }
+    ]
+   },
+   {
+    "press": "board",
+    "item": "3",
+    "part": "buttons.2",
+    "want": [
+     {
+      "ui": "diff",
+      "worktree": "/work/app.1-readers"
+     }
+    ],
+    "not": [
+     {
+      "call": "agent.send"
+     }
+    ]
+   },
+   {
+    "press": "board",
+    "item": "3",
+    "part": "buttons.1",
+    "want": [
+     {
+      "call": "agent.send",
+      "with": {
+       "pane": "p1",
+       "text": "#4 The person answered:\n  Answer to #3 “May swarm/1-readers go into main?”: Let it in"
+      }
+     }
+    ],
+    "not": [
+     {
+      "call": "worktree.remove"
+     }
+    ]
+   },
+   {
+    "press": "board",
+    "item": "3",
+    "part": "buttons.1",
+    "not": [
+     {
+      "call": "agent.send"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "the person writes to the leader, or with @name to a worker, and an unknown name is refused",
+  "answers": [
+   {
+    "call": "agent.plan",
+    "gives": {
+     "agents": [
+      {
+       "id": "claude",
+       "title": "Claude Code",
+       "found": true,
+       "words": true
+      },
+      {
+       "id": "codex",
+       "title": "Codex",
+       "found": true,
+       "words": true
+      }
+     ],
+     "faults": []
+    }
+   },
+   {
+    "ui": "form",
+    "gives": {
+     "values": {
+      "goal": "Move the store to the new schema",
+      "leader": "claude",
+      "worker": "codex",
+      "verify": false
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:leader"
+    },
+    "gives": {
+     "pane": "p1"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:verifier"
+    },
+    "gives": {
+     "pane": "p9"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:readers"
+    },
+    "gives": {
+     "pane": "p2",
+     "worktree": {
+      "path": "/work/app.1-readers",
+      "branch": "swarm/1-readers"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:guide"
+    },
+    "gives": {
+     "pane": "p3",
+     "worktree": {
+      "path": "/work/app.1-guide",
+      "branch": "swarm/1-guide"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:tests"
+    },
+    "gives": {
+     "pane": "p4",
+     "worktree": {
+      "path": "/work/app.1-tests",
+      "branch": "swarm/1-tests"
+     }
+    }
+   },
+   {
+    "call": "agent.send",
+    "gives": {
+     "id": "m",
+     "state": "queued"
+    }
+   },
+   {
+    "call": "pane.close",
+    "gives": {}
+   }
+  ],
+  "steps": [
+   {
+    "action": "start",
+    "with": {
+     "cwd": "/work/app",
+     "session": "s1"
+    },
+    "want": [
+     {
+      "call": "agent.start",
+      "with": {
+       "tag": "1:leader",
+       "agent": "claude",
+       "cwd": "/work/app",
+       "where": "tab"
+      }
+     }
+    ]
+   },
+   {
+    "told": {
+     "tasks": [
+      {
+       "name": "readers",
+       "title": "Readers",
+       "words": "Do readers. Write only in readers/."
+      }
+     ]
+    },
+    "with": {
+     "pane": "p1",
+     "tag": "1:leader"
+    }
+   },
+   {
+    "event": "pane.program_status_changed",
+    "with": {
+     "pane": "p1",
+     "data": {
+      "id": "",
+      "tag": "1:leader",
+      "turn": 1,
+      "state": "idle"
+     }
+    }
+   },
+   {
+    "press": "say",
+    "value": "@bob hi",
+    "want": [
+     {
+      "ui": "notice",
+      "view": {
+       "title": "There is nobody called bob"
+      }
+     }
+    ],
+    "not": [
+     {
+      "call": "agent.send"
+     }
+    ]
+   },
+   {
+    "press": "say",
+    "value": "Keep the old rows.",
+    "want": [
+     {
+      "call": "agent.send",
+      "with": {
+       "pane": "p1",
+       "text": "#2 from the person to leader:\n  Keep the old rows."
+      }
+     }
+    ]
+   },
+   {
+    "event": "pane.program_status_changed",
+    "with": {
+     "pane": "p2",
+     "data": {
+      "id": "",
+      "tag": "1:readers",
+      "turn": 0,
+      "state": "working"
+     }
+    }
+   },
+   {
+    "press": "say",
+    "value": "@readers Hurry.",
+    "not": [
+     {
+      "call": "agent.send"
+     }
+    ]
+   },
+   {
+    "told": {
+     "done": "Done."
+    },
+    "with": {
+     "pane": "p2",
+     "tag": "1:readers"
+    }
+   },
+   {
+    "event": "pane.program_status_changed",
+    "with": {
+     "pane": "p2",
+     "data": {
+      "id": "",
+      "tag": "1:readers",
+      "turn": 1,
+      "state": "idle"
+     }
+    },
+    "want": [
+     {
+      "call": "agent.send",
+      "with": {
+       "pane": "p2",
+       "text": "#3 from the person to readers:\n  Hurry."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "what an agent writes is cleaned of control characters before it is typed into another",
+  "answers": [
+   {
+    "call": "agent.plan",
+    "gives": {
+     "agents": [
+      {
+       "id": "claude",
+       "title": "Claude Code",
+       "found": true,
+       "words": true
+      },
+      {
+       "id": "codex",
+       "title": "Codex",
+       "found": true,
+       "words": true
+      }
+     ],
+     "faults": []
+    }
+   },
+   {
+    "ui": "form",
+    "gives": {
+     "values": {
+      "goal": "Move the store to the new schema",
+      "leader": "claude",
+      "worker": "codex",
+      "verify": false
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:leader"
+    },
+    "gives": {
+     "pane": "p1"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:verifier"
+    },
+    "gives": {
+     "pane": "p9"
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:readers"
+    },
+    "gives": {
+     "pane": "p2",
+     "worktree": {
+      "path": "/work/app.1-readers",
+      "branch": "swarm/1-readers"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:guide"
+    },
+    "gives": {
+     "pane": "p3",
+     "worktree": {
+      "path": "/work/app.1-guide",
+      "branch": "swarm/1-guide"
+     }
+    }
+   },
+   {
+    "call": "agent.start",
+    "with": {
+     "tag": "1:tests"
+    },
+    "gives": {
+     "pane": "p4",
+     "worktree": {
+      "path": "/work/app.1-tests",
+      "branch": "swarm/1-tests"
+     }
+    }
+   },
+   {
+    "call": "agent.send",
+    "gives": {
+     "id": "m",
+     "state": "queued"
+    }
+   },
+   {
+    "call": "pane.close",
+    "gives": {}
+   }
+  ],
+  "steps": [
+   {
+    "action": "start",
+    "with": {
+     "cwd": "/work/app",
+     "session": "s1"
+    },
+    "want": [
+     {
+      "call": "agent.start",
+      "with": {
+       "tag": "1:leader",
+       "agent": "claude",
+       "cwd": "/work/app",
+       "where": "tab"
+      }
+     }
+    ]
+   },
+   {
+    "told": {
+     "tasks": [
+      {
+       "name": "readers",
+       "title": "Readers",
+       "words": "Do readers. Write only in readers/."
+      }
+     ]
+    },
+    "with": {
+     "pane": "p1",
+     "tag": "1:leader"
+    }
+   },
+   {
+    "event": "pane.program_status_changed",
+    "with": {
+     "pane": "p1",
+     "data": {
+      "id": "",
+      "tag": "1:leader",
+      "turn": 1,
+      "state": "idle"
+     }
+    }
+   },
+   {
+    "told": {
+     "to": "leader",
+     "text": "a\u001b[201~\rb‮c"
+    },
+    "with": {
+     "pane": "p2",
+     "tag": "1:readers"
+    },
+    "want": [
+     {
+      "call": "agent.send",
+      "with": {
+       "pane": "p1",
+       "text": "#2 from readers to leader:\n  a[201~bc"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "a full board lets the oldest post go",
+  "storage": {
+   "swarm": {
+    "n": 1,
+    "goal": "G",
+    "cwd": "/work/app",
+    "session": "s1",
+    "began": 1767225600,
+    "status": "running",
+    "agents": {
+     "leader": "claude",
+     "worker": "codex"
+    },
+    "verify": false,
+    "members": [
+     {
+      "name": "leader",
+      "role": "leader",
+      "agent": "claude",
+      "status": "here",
+      "pane": "p1",
+      "turn": 1,
+      "inbox": []
+     },
+     {
+      "name": "readers",
+      "role": "worker",
+      "agent": "codex",
+      "status": "here",
+      "pane": "p2",
+      "turn": 0,
+      "inbox": [],
+      "task": "readers",
+      "flight": {
+       "kind": "first",
+       "items": [],
+       "turn": 0
+      }
+     },
+     {
+      "name": "guide",
+      "role": "worker",
+      "agent": "codex",
+      "status": "here",
+      "pane": "p3",
+      "turn": 0,
+      "inbox": [],
+      "task": "guide",
+      "flight": {
+       "kind": "first",
+       "items": [],
+       "turn": 0
+      }
+     }
+    ],
+    "tasks": [
+     {
+      "name": "readers",
+      "title": "Readers",
+      "words": "w",
+      "state": "working",
+      "done": "Done while you were off."
+     },
+     {
+      "name": "guide",
+      "title": "Guide",
+      "words": "w",
+      "state": "working"
+     }
+    ],
+    "posts": [
+     {
+      "id": 1,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 2,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 3,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 4,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 5,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 6,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 7,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 8,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 9,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 10,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 11,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 12,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 13,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 14,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 15,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 16,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 17,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 18,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 19,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 20,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 21,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 22,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 23,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 24,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 25,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 26,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 27,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 28,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 29,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 30,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 31,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 32,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 33,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 34,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 35,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 36,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 37,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 38,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 39,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 40,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 41,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 42,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 43,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 44,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 45,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 46,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 47,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 48,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 49,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 50,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 51,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 52,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 53,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 54,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 55,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 56,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 57,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 58,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 59,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 60,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 61,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 62,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 63,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 64,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 65,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 66,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 67,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 68,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 69,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 70,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 71,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 72,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 73,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 74,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 75,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 76,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 77,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 78,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 79,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 80,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 81,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 82,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 83,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 84,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 85,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 86,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 87,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 88,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 89,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 90,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 91,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 92,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 93,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 94,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 95,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 96,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 97,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 98,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 99,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 100,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 101,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 102,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 103,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 104,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 105,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 106,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 107,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 108,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 109,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 110,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 111,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 112,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 113,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 114,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 115,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 116,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 117,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 118,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 119,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 120,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 121,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 122,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 123,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 124,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 125,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 126,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 127,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 128,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 129,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 130,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 131,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 132,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 133,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 134,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 135,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 136,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 137,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 138,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 139,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 140,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 141,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 142,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 143,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 144,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 145,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 146,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 147,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 148,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 149,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 150,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 151,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 152,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 153,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 154,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 155,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 156,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 157,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 158,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 159,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 160,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 161,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 162,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 163,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 164,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 165,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 166,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 167,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 168,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 169,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 170,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 171,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 172,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 173,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 174,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 175,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 176,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 177,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 178,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 179,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 180,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 181,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 182,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 183,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 184,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 185,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 186,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 187,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 188,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 189,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 190,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 191,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 192,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 193,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 194,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 195,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 196,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 197,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 198,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 199,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 200,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     }
+    ],
+    "last_post": 200,
+    "pairs": {},
+    "shut": {},
+    "notices": [],
+    "used": {
+     "starts": 3,
+     "turns": 3
+    }
+   }
+  },
+  "answers": [
+   {
+    "call": "pane.list",
+    "gives": {
+     "panes": [
+      {
+       "id": "p1",
+       "state": "running"
+      },
+      {
+       "id": "p2",
+       "state": "running"
+      },
+      {
+       "id": "p3",
+       "state": "running"
+      }
+     ]
+    }
+   },
+   {
+    "call": "agents.list",
+    "gives": {
+     "panes": []
+    }
+   },
+   {
+    "call": "agent.send",
+    "gives": {
+     "id": "m",
+     "state": "queued"
+    }
+   }
+  ],
+  "steps": [
+   {
+    "told": {
+     "to": "you",
+     "text": "one more"
+    },
+    "with": {
+     "pane": "p1",
+     "tag": "1:leader"
+    },
+    "want": [
+     {
+      "reply": "Posted as #201."
+     }
+    ]
+   },
+   {
+    "told": {
+     "read": 2
+    },
+    "with": {
+     "pane": "p1",
+     "tag": "1:leader"
+    },
+    "want": [
+     {
+      "reply": "#2 from leader to readers:\n  t"
+     }
+    ]
+   },
+   {
+    "told": {
+     "read": 1
+    },
+    "with": {
+     "pane": "p1",
+     "tag": "1:leader"
+    },
+    "want": [
+     {
+      "reply": "Not taken: there is no post of that number; the board keeps the newest 200, up to #201. For example: termi plugin tell swarm '{\"read\":4}'"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "before there is a swarm the panel says what it is, with a button that starts one",
+  "steps": [
+   {
+    "shown": {
+     "cwd": "/work/app"
+    },
+    "want": [
+     {
+      "ui": "panel"
+     }
+    ]
+   },
+   {
+    "wait": 1
+   }
+  ]
+ },
+ {
+  "name": "every state of a member and a task can be drawn",
+  "storage": {
+   "swarm": {
+    "n": 1,
+    "goal": "G",
+    "cwd": "/work/app",
+    "session": "s1",
+    "began": 1767225600,
+    "status": "running",
+    "agents": {
+     "leader": "claude",
+     "worker": "codex"
+    },
+    "verify": true,
+    "members": [
+     {
+      "name": "leader",
+      "role": "leader",
+      "agent": "claude",
+      "status": "here",
+      "pane": "p1",
+      "turn": 0,
+      "inbox": [],
+      "state": "blocked"
+     },
+     {
+      "name": "readers",
+      "role": "worker",
+      "agent": "codex",
+      "status": "wanted",
+      "turn": 0,
+      "inbox": [],
+      "task": "readers"
+     },
+     {
+      "name": "guide",
+      "role": "worker",
+      "agent": "codex",
+      "status": "gone",
+      "turn": 0,
+      "inbox": [],
+      "task": "guide"
+     },
+     {
+      "name": "verifier",
+      "role": "verifier",
+      "agent": "claude",
+      "status": "closed",
+      "turn": 0,
+      "inbox": []
+     }
+    ],
+    "tasks": [
+     {
+      "name": "readers",
+      "title": "readers",
+      "words": "w",
+      "state": "queued"
+     },
+     {
+      "name": "guide",
+      "title": "guide",
+      "words": "w",
+      "state": "lost"
+     },
+     {
+      "name": "a",
+      "title": "a",
+      "words": "w",
+      "state": "checking"
+     },
+     {
+      "name": "b",
+      "title": "b",
+      "words": "w",
+      "state": "ready"
+     },
+     {
+      "name": "c",
+      "title": "c",
+      "words": "w",
+      "state": "passed"
+     },
+     {
+      "name": "d",
+      "title": "d",
+      "words": "w",
+      "state": "working"
+     }
+    ],
+    "posts": [],
+    "last_post": 0,
+    "pairs": {},
+    "shut": {},
+    "notices": [],
+    "used": {
+     "starts": 3,
+     "turns": 3
+    }
+   }
+  },
+  "answers": [
+   {
+    "call": "pane.list",
+    "gives": {
+     "panes": [
+      {
+       "id": "p1",
+       "state": "running"
+      },
+      {
+       "id": "p2",
+       "state": "running"
+      },
+      {
+       "id": "p3",
+       "state": "running"
+      }
+     ]
+    }
+   },
+   {
+    "call": "agents.list",
+    "gives": {
+     "panes": []
+    }
+   },
+   {
+    "call": "agent.send",
+    "gives": {
+     "id": "m",
+     "state": "queued"
+    }
+   }
+  ],
+  "steps": [
+   {
+    "shown": {
+     "cwd": "/work/app"
+    },
+    "want": [
+     {
+      "ui": "panel"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "a stopped swarm can be drawn",
+  "storage": {
+   "swarm": {
+    "n": 1,
+    "goal": "G",
+    "cwd": "/work/app",
+    "session": "s1",
+    "began": 1767225600,
+    "status": "stopped",
+    "agents": {
+     "leader": "claude",
+     "worker": "codex"
+    },
+    "verify": true,
+    "members": [
+     {
+      "name": "leader",
+      "role": "leader",
+      "agent": "claude",
+      "status": "here",
+      "pane": "p1",
+      "turn": 0,
+      "inbox": [],
+      "state": "blocked"
+     },
+     {
+      "name": "readers",
+      "role": "worker",
+      "agent": "codex",
+      "status": "wanted",
+      "turn": 0,
+      "inbox": [],
+      "task": "readers"
+     },
+     {
+      "name": "guide",
+      "role": "worker",
+      "agent": "codex",
+      "status": "gone",
+      "turn": 0,
+      "inbox": [],
+      "task": "guide"
+     },
+     {
+      "name": "verifier",
+      "role": "verifier",
+      "agent": "claude",
+      "status": "closed",
+      "turn": 0,
+      "inbox": []
+     }
+    ],
+    "tasks": [
+     {
+      "name": "readers",
+      "title": "readers",
+      "words": "w",
+      "state": "queued"
+     },
+     {
+      "name": "guide",
+      "title": "guide",
+      "words": "w",
+      "state": "lost"
+     },
+     {
+      "name": "a",
+      "title": "a",
+      "words": "w",
+      "state": "checking"
+     },
+     {
+      "name": "b",
+      "title": "b",
+      "words": "w",
+      "state": "ready"
+     },
+     {
+      "name": "c",
+      "title": "c",
+      "words": "w",
+      "state": "passed"
+     },
+     {
+      "name": "d",
+      "title": "d",
+      "words": "w",
+      "state": "working"
+     }
+    ],
+    "posts": [],
+    "last_post": 0,
+    "pairs": {},
+    "shut": {},
+    "notices": [],
+    "used": {
+     "starts": 3,
+     "turns": 3
+    },
+    "ended": 1767225660
+   }
+  },
+  "answers": [
+   {
+    "call": "pane.list",
+    "gives": {
+     "panes": [
+      {
+       "id": "p1",
+       "state": "running"
+      },
+      {
+       "id": "p2",
+       "state": "running"
+      },
+      {
+       "id": "p3",
+       "state": "running"
+      }
+     ]
+    }
+   },
+   {
+    "call": "agents.list",
+    "gives": {
+     "panes": []
+    }
+   },
+   {
+    "call": "agent.send",
+    "gives": {
+     "id": "m",
+     "state": "queued"
+    }
+   }
+  ],
+  "steps": [
+   {
+    "shown": {
+     "cwd": "/work/app"
+    },
+    "want": [
+     {
+      "ui": "panel"
+     }
+    ]
+   }
+  ]
+ }
+]

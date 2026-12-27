@@ -10,9 +10,11 @@ it themselves.
 | Name | What it does | What it asks for |
 | --- | --- | --- |
 | [tm](plugins/tm) | Tasks of the tracker `tm` beside the panes: what waits for you, who is at work on what, an agent started on a task | the lists of panes, making panes, running `tm` |
+| [swarm](plugins/swarm) | Several coding agents on one goal: one divides the work, others do it in worktrees of their own; a board, the members and a graph of who wrote to whom | starting your coding agents with words of its own |
 
 ```sh
 termi plugin add tm
+termi plugin add swarm
 ```
 
 or "Add a plugin" in the app's settings, under Plugins. termi shows what a
