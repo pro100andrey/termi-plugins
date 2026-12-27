@@ -20,13 +20,20 @@
     {"id": "stop", "title": "Stop the swarm", "icon": "swarm"}
   ],
   "panel": {"title": "Swarm", "icon": "swarm"},
-  "icons": {"swarm": "icons/swarm.svg"},
+  "icons": {
+    "swarm": "icons/swarm.svg",
+    "leader": "icons/leader.svg",
+    "worker": "icons/worker.svg"
+  },
   "settings": [
     {
       "key": "mode",
       "type": "choice",
       "title": "Workers work",
-      "choices": ["side by side", "one by one"]
+      "choices": [
+        {"value": "side_by_side", "title": "Side by side"},
+        {"value": "one_by_one", "title": "One by one"}
+      ]
     },
     {
       "key": "workers",
@@ -35,7 +42,7 @@
       "default": 3,
       "min": 1,
       "max": 6,
-      "when": {"key": "mode", "value": "side by side"}
+      "when": {"key": "mode", "value": "side_by_side"}
     },
     {
       "key": "minutes",

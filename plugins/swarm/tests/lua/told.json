@@ -710,16 +710,6 @@
     ]
    },
    {
-    "press": "waiting",
-    "item": "q9",
-    "part": "button",
-    "want": [
-     {
-      "ui": "pick"
-     }
-    ]
-   },
-   {
     "press": "board",
     "item": "9",
     "part": "buttons.1",

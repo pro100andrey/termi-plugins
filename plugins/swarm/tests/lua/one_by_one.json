@@ -241,7 +241,7 @@
    }
   ],
   "settings": {
-   "mode": "one by one"
+   "mode": "one_by_one"
   }
  },
  {
@@ -512,7 +512,7 @@
    }
   ],
   "settings": {
-   "mode": "one by one"
+   "mode": "one_by_one"
   }
  },
  {
@@ -741,7 +741,7 @@
    }
   ],
   "settings": {
-   "mode": "one by one"
+   "mode": "one_by_one"
   }
  },
  {
@@ -933,7 +933,7 @@
    }
   ],
   "settings": {
-   "mode": "one by one"
+   "mode": "one_by_one"
   }
  },
  {
@@ -1125,7 +1125,7 @@
    }
   ],
   "settings": {
-   "mode": "one by one"
+   "mode": "one_by_one"
   }
  },
  {
@@ -1320,7 +1320,7 @@
    }
   ],
   "settings": {
-   "mode": "one by one"
+   "mode": "one_by_one"
   }
  }
 ]

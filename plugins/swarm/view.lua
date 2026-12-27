@@ -6,6 +6,13 @@ local rules = require("rules")
 local ui = host.ui
 local M = {}
 
+-- the role of a member, as the small icon after its name
+local SIGNS = {leader = {icon = "leader", label = "leader"},
+  worker = {icon = "worker", label = "worker"},
+  verifier = {icon = "shield", label = "verifier"}}
+-- so many of the newest posts are on view under a narrow panel
+local ON_VIEW = 3
+
 -- of a text that may be marked up, as a row shows it: rows draw no markup
 local function first_line(text, max)
   return board.clean((text or ""):match("[^\n]*"):gsub("`", ""), max or 120)
@@ -106,7 +113,7 @@ local function member_rows(s, cfg, now, act)
     end
     local pane = m.pane
     rows[#rows + 1] = {id = m.name, title = m.name, detail = said,
-      mark = tone, icon = "program:" .. m.agent,
+      mark = tone, icon = "program:" .. m.agent, sign = SIGNS[m.role],
       value = m.since and rules.busy(m)
         and math.floor((now - m.since) / 60) .. "m" or nil,
       button = button,
@@ -115,12 +122,13 @@ local function member_rows(s, cfg, now, act)
   return rows
 end
 
-local function people(s, cfg)
+-- with no state: a post says who wrote it and their role, and the state of a
+-- member is in the list of members
+local function people(s)
   local out = {}
   for i, m in ipairs(s.members) do
-    local _, tone = line(s, cfg, m)
     out[i] = {id = m.name, name = m.name, icon = "program:" .. m.agent,
-      colour = "c" .. (i - 1) % 8 + 1, mark = tone}
+      colour = "c" .. (i - 1) % 8 + 1}
   end
   out[#out + 1] = {id = "swarm", name = "swarm", icon = "swarm"}
   return out
@@ -144,8 +152,9 @@ local function posts(s, act)
           on = function() act.look(t.worktree) end})
       end
     end
+    local writer = rules.member(s, p.from)
     out[i] = {id = p.id, from = p.from, to = p.to, at = p.at, text = text,
-      buttons = buttons}
+      sign = writer and SIGNS[writer.role], buttons = buttons}
   end
   return out
 end
@@ -174,13 +183,21 @@ local function graph(s, cfg, act)
   return ui.graph{id = "team", play = true, nodes = nodes, edges = edges}
 end
 
--- what waits for the person: open questions, and agents that ask in a pane
+-- what waits for the person and is not in front of them: open questions that
+-- newer posts have moved up the board, and agents that ask in a pane. Which
+-- tab is open is the app's to know, so a question among the newest posts is
+-- left to the board, where its buttons are.
 local function needs(s, act)
-  local rows = {}
+  local rows, newest = {}, {}
+  for i = math.max(1, #s.posts - ON_VIEW + 1), #s.posts do
+    newest[s.posts[i].id] = true
+  end
   for _, q in ipairs(board.open_questions(s)) do
-    rows[#rows + 1] = {id = "q" .. q.id, title = first_line(q.text, 80),
-      detail = q.from .. " asks", mark = "waits",
-      button = {title = "Answer", on = function() act.answer(q.id) end}}
+    if not newest[q.id] then
+      rows[#rows + 1] = {id = "q" .. q.id, title = first_line(q.text, 80),
+        detail = q.from .. " asks", mark = "waits",
+        button = {title = "Answer", on = function() act.answer(q.id) end}}
+    end
   end
   for _, m in ipairs(s.members) do
     if m.status == "here" and m.state == "blocked" then
@@ -217,7 +234,7 @@ local function drawn(s, cfg, now, act)
   return {
     head = {title = first_line(s.goal, 60),
       progress = all > 0 and passed / all or 0, right = right},
-    people = people(s, cfg),
+    people = people(s),
     rows[1] and ui.section{"Needs you", id = "needs", count = #rows,
       ui.list{id = "waiting", rows = rows}},
     ui.tabs{
@@ -225,7 +242,8 @@ local function drawn(s, cfg, now, act)
         ui.feed{id = "board", find = true, older = s.older,
           posts = posts(s, act)},
         running and ui.field{id = "say",
-          hint = "Write to the leader, or @name", on = act.say},
+          hint = "Write to the leader, or @name", submit = "Send",
+          on = act.say},
       },
       ui.tab{"Members", id = "members-tab", count = here,
         ui.list{id = "members", rows = member_rows(s, cfg, now, act)},

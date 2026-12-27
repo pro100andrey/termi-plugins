@@ -1791,172 +1791,7 @@
   ]
  },
  {
-  "name": "after a restart a pane that is not back yet is looked for once more",
-  "storage": {
-   "swarm": {
-    "n": 1,
-    "goal": "G",
-    "cwd": "/work/app",
-    "session": "s1",
-    "began": 1767225600,
-    "status": "running",
-    "agents": {
-     "leader": "claude",
-     "worker": "codex"
-    },
-    "verify": false,
-    "members": [
-     {
-      "name": "leader",
-      "role": "leader",
-      "agent": "claude",
-      "status": "here",
-      "pane": "p1",
-      "turn": 1,
-      "inbox": []
-     },
-     {
-      "name": "readers",
-      "role": "worker",
-      "agent": "codex",
-      "status": "here",
-      "pane": "p2",
-      "turn": 0,
-      "inbox": [],
-      "task": "readers",
-      "flight": {
-       "kind": "first",
-       "items": [],
-       "turn": 0
-      }
-     },
-     {
-      "name": "guide",
-      "role": "worker",
-      "agent": "codex",
-      "status": "here",
-      "pane": "p3",
-      "turn": 0,
-      "inbox": [],
-      "task": "guide",
-      "flight": {
-       "kind": "first",
-       "items": [],
-       "turn": 0
-      }
-     }
-    ],
-    "tasks": [
-     {
-      "name": "readers",
-      "title": "Readers",
-      "words": "w",
-      "state": "working",
-      "done": "Done while you were off."
-     },
-     {
-      "name": "guide",
-      "title": "Guide",
-      "words": "w",
-      "state": "working"
-     }
-    ],
-    "posts": [],
-    "last_post": 0,
-    "pairs": {},
-    "shut": {},
-    "notices": [],
-    "used": {
-     "starts": 3,
-     "turns": 3
-    }
-   }
-  },
-  "answers": [
-   {
-    "call": "pane.list",
-    "gives": {
-     "panes": [
-      {
-       "id": "p1",
-       "state": "running"
-      }
-     ]
-    }
-   },
-   {
-    "call": "pane.list",
-    "gives": {
-     "panes": [
-      {
-       "id": "p1",
-       "state": "running"
-      },
-      {
-       "id": "p2",
-       "state": "running"
-      },
-      {
-       "id": "p3",
-       "state": "running"
-      }
-     ]
-    }
-   },
-   {
-    "call": "agents.list",
-    "gives": {
-     "panes": []
-    }
-   },
-   {
-    "call": "agent.send",
-    "gives": {
-     "id": "m",
-     "state": "queued"
-    }
-   }
-  ],
-  "steps": [
-   {
-    "start": true
-   },
-   {
-    "wait": 1,
-    "want": [
-     {
-      "call": "pane.list"
-     }
-    ],
-    "not": [
-     {
-      "call": "agent.send"
-     },
-     {
-      "ui": "notice"
-     }
-    ]
-   },
-   {
-    "wait": 21,
-    "want": [
-     {
-      "call": "pane.list"
-     }
-    ],
-    "not": [
-     {
-      "call": "agent.send"
-     },
-     {
-      "ui": "notice"
-     }
-    ]
-   }
-  ]
- },
- {
-  "name": "a pane that is still not there at the second look is gone",
+  "name": "after a restart every pane is back, so one that is not there is gone",
   "storage": {
    "swarm": {
     "n": 1,
@@ -2073,14 +1908,6 @@
    },
    {
     "wait": 1,
-    "not": [
-     {
-      "call": "agent.send"
-     }
-    ]
-   },
-   {
-    "wait": 21,
     "want": [
      {
       "call": "agent.send",
@@ -2783,6 +2610,361 @@
     "not": [
      {
       "call": "agent.send"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "a question that three newer posts moved up is under Needs you",
+  "storage": {
+   "swarm": {
+    "n": 1,
+    "goal": "G",
+    "cwd": "/work/app",
+    "session": "s1",
+    "began": 1767225600,
+    "status": "running",
+    "agents": {
+     "leader": "claude",
+     "worker": "codex"
+    },
+    "verify": false,
+    "members": [
+     {
+      "name": "leader",
+      "role": "leader",
+      "agent": "claude",
+      "status": "here",
+      "pane": "p1",
+      "turn": 1,
+      "inbox": []
+     },
+     {
+      "name": "readers",
+      "role": "worker",
+      "agent": "codex",
+      "status": "here",
+      "pane": "p2",
+      "turn": 0,
+      "inbox": [],
+      "task": "readers",
+      "flight": {
+       "kind": "first",
+       "items": [],
+       "turn": 0
+      }
+     },
+     {
+      "name": "guide",
+      "role": "worker",
+      "agent": "codex",
+      "status": "here",
+      "pane": "p3",
+      "turn": 0,
+      "inbox": [],
+      "task": "guide",
+      "flight": {
+       "kind": "first",
+       "items": [],
+       "turn": 0
+      }
+     }
+    ],
+    "tasks": [
+     {
+      "name": "readers",
+      "title": "Readers",
+      "words": "w",
+      "state": "working",
+      "done": "Done while you were off."
+     },
+     {
+      "name": "guide",
+      "title": "Guide",
+      "words": "w",
+      "state": "working"
+     }
+    ],
+    "posts": [
+     {
+      "id": 1,
+      "from": "leader",
+      "to": [
+       "you"
+      ],
+      "text": "Which?",
+      "at": 1767225600,
+      "answers": [
+       "This",
+       "That"
+      ],
+      "ask": {
+       "kind": "agent"
+      }
+     },
+     {
+      "id": 2,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 3,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 4,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     }
+    ],
+    "last_post": 4,
+    "pairs": {},
+    "shut": {},
+    "notices": [],
+    "used": {
+     "starts": 3,
+     "turns": 3
+    }
+   }
+  },
+  "answers": [
+   {
+    "call": "pane.list",
+    "gives": {
+     "panes": [
+      {
+       "id": "p1",
+       "state": "running"
+      },
+      {
+       "id": "p2",
+       "state": "running"
+      },
+      {
+       "id": "p3",
+       "state": "running"
+      }
+     ]
+    }
+   },
+   {
+    "call": "agents.list",
+    "gives": {
+     "panes": []
+    }
+   },
+   {
+    "call": "agent.send",
+    "gives": {
+     "id": "m",
+     "state": "queued"
+    }
+   },
+   {
+    "ui": "pick",
+    "gives": null
+   }
+  ],
+  "steps": [
+   {
+    "shown": {
+     "cwd": "/work/app"
+    }
+   },
+   {
+    "press": "waiting",
+    "item": "q1",
+    "part": "button",
+    "want": [
+     {
+      "ui": "pick"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "a question among the newest posts is left to the board",
+  "storage": {
+   "swarm": {
+    "n": 1,
+    "goal": "G",
+    "cwd": "/work/app",
+    "session": "s1",
+    "began": 1767225600,
+    "status": "running",
+    "agents": {
+     "leader": "claude",
+     "worker": "codex"
+    },
+    "verify": false,
+    "members": [
+     {
+      "name": "leader",
+      "role": "leader",
+      "agent": "claude",
+      "status": "here",
+      "pane": "p1",
+      "turn": 1,
+      "inbox": []
+     },
+     {
+      "name": "readers",
+      "role": "worker",
+      "agent": "codex",
+      "status": "here",
+      "pane": "p2",
+      "turn": 0,
+      "inbox": [],
+      "task": "readers",
+      "flight": {
+       "kind": "first",
+       "items": [],
+       "turn": 0
+      }
+     },
+     {
+      "name": "guide",
+      "role": "worker",
+      "agent": "codex",
+      "status": "here",
+      "pane": "p3",
+      "turn": 0,
+      "inbox": [],
+      "task": "guide",
+      "flight": {
+       "kind": "first",
+       "items": [],
+       "turn": 0
+      }
+     }
+    ],
+    "tasks": [
+     {
+      "name": "readers",
+      "title": "Readers",
+      "words": "w",
+      "state": "working",
+      "done": "Done while you were off."
+     },
+     {
+      "name": "guide",
+      "title": "Guide",
+      "words": "w",
+      "state": "working"
+     }
+    ],
+    "posts": [
+     {
+      "id": 1,
+      "from": "leader",
+      "to": [
+       "you"
+      ],
+      "text": "Which?",
+      "at": 1767225600,
+      "answers": [
+       "This",
+       "That"
+      ],
+      "ask": {
+       "kind": "agent"
+      }
+     },
+     {
+      "id": 2,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     },
+     {
+      "id": 3,
+      "from": "leader",
+      "to": [
+       "readers"
+      ],
+      "text": "t",
+      "at": 1767225600
+     }
+    ],
+    "last_post": 3,
+    "pairs": {},
+    "shut": {},
+    "notices": [],
+    "used": {
+     "starts": 3,
+     "turns": 3
+    }
+   }
+  },
+  "answers": [
+   {
+    "call": "pane.list",
+    "gives": {
+     "panes": [
+      {
+       "id": "p1",
+       "state": "running"
+      },
+      {
+       "id": "p2",
+       "state": "running"
+      },
+      {
+       "id": "p3",
+       "state": "running"
+      }
+     ]
+    }
+   },
+   {
+    "call": "agents.list",
+    "gives": {
+     "panes": []
+    }
+   },
+   {
+    "call": "agent.send",
+    "gives": {
+     "id": "m",
+     "state": "queued"
+    }
+   },
+   {
+    "ui": "pick",
+    "gives": null
+   }
+  ],
+  "steps": [
+   {
+    "shown": {
+     "cwd": "/work/app"
+    }
+   },
+   {
+    "press": "waiting",
+    "item": "q1",
+    "part": "button",
+    "not": [
+     {
+      "ui": "pick"
      }
     ]
    }

@@ -20,7 +20,7 @@ local timer
 local starting = {}
 
 local function config()
-  return {one_by_one = host.settings.get("mode") == "one by one",
+  return {one_by_one = host.settings.get("mode") == "one_by_one",
     workers = host.settings.get("workers"),
     minutes = host.settings.get("minutes"),
     starts = host.settings.get("starts"),
@@ -249,7 +249,7 @@ host.on("action.start", function(at)
   local agents = choices()
   local last = store.get("last") or {}
   local answer = ui.form{title = "Start a swarm", submit = "Start", fields = {
-    {key = "goal", type = "text", title = "Goal"},
+    {key = "goal", type = "text", title = "Goal", lines = 4},
     {key = "leader", type = "choice", title = "Leader", choices = agents,
       value = kept(last.leader, agents)},
     {key = "worker", type = "choice", title = "Workers", choices = agents,
@@ -387,23 +387,19 @@ host.on("pane.exited", closed)
 host.on("pane.closed", closed)
 
 -- what became of the members while nothing heard of them: the plugin was off,
--- or the server restarted. The panes of a server that has just started come
--- back one by one and nothing says when the last one has, so a pane that is
--- missing is looked for once more before its member is given up.
-local function reconcile(again)
+-- or the server restarted. termi starts no plugin before the panes of a
+-- restarted server are back, so a pane that is missing is gone.
+local function reconcile()
   if not running() then return end
   local of = s
   local panes, agents = {}, {}
   for _, p in ipairs(host.call("pane.list").panes) do panes[p.id] = p end
   for _, a in ipairs(host.call("agents.list").panes) do agents[a.pane] = a end
   if of ~= s then return end
-  local missing = false
   for _, m in ipairs(s.members) do
     if m.status == "here" then
       local pane, a = panes[m.pane], agents[m.pane]
-      if not pane and not again then
-        missing = true
-      elseif not pane or pane.state == "exited" then
+      if not pane or pane.state == "exited" then
         rules.gone(s, m, host.time())
       elseif a and a.turn then
         local state = a.status and a.status[1] and a.status[1].state
@@ -425,15 +421,12 @@ local function reconcile(again)
       end
       if found then
         rules.arrived(s, config(), m, found, host.time())
-      elseif again then
-        m.status = "gone"
       else
-        missing = true
+        m.status = "gone"
       end
     end
   end
   pump()
-  if missing then host.after(20, function() reconcile(true) end) end
 end
 
-if running() then host.after(1, function() reconcile(false) end) end
+if running() then host.after(1, reconcile) end

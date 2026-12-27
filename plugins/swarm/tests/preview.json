@@ -1,10 +1,11 @@
 {
+  "now": 1798301200,
   "storage": {"swarm": {
     "n": 1,
     "goal": "Move the store to the new schema",
     "cwd": "/home/you/store",
     "session": "s1",
-    "began": 4102444800,
+    "began": 1798299760,
     "status": "running",
     "agents": {"leader": "claude", "worker": "codex"},
     "verify": true,
