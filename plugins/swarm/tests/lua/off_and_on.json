@@ -154,5 +154,128 @@
     ]
    }
   ]
+ },
+ {
+  "name": "a turn that ends before the start has said where the agent is, is told on when it has",
+  "storage": {
+   "swarm": {
+    "n": 1,
+    "goal": "G",
+    "cwd": "/work/app",
+    "session": "s1",
+    "began": 1767225600,
+    "status": "running",
+    "agents": {
+     "leader": "claude",
+     "worker": "codex"
+    },
+    "verify": false,
+    "members": [
+     {
+      "name": "leader",
+      "role": "leader",
+      "agent": "claude",
+      "status": "here",
+      "pane": "p1",
+      "turn": 1,
+      "inbox": []
+     },
+     {
+      "name": "readers",
+      "role": "worker",
+      "agent": "codex",
+      "status": "starting",
+      "turn": 0,
+      "inbox": [],
+      "task": "readers",
+      "flight": {
+       "kind": "first",
+       "items": [],
+       "turn": 0
+      }
+     }
+    ],
+    "tasks": [
+     {
+      "name": "readers",
+      "title": "Readers",
+      "words": "w",
+      "state": "working",
+      "done": "Quick."
+     }
+    ],
+    "posts": [],
+    "last_post": 0,
+    "pairs": {},
+    "shut": {},
+    "notices": [],
+    "used": {
+     "starts": 3,
+     "turns": 3
+    }
+   }
+  },
+  "answers": [
+   {
+    "call": "pane.list",
+    "gives": {
+     "panes": [
+      {
+       "id": "p1",
+       "state": "running"
+      },
+      {
+       "id": "p2",
+       "state": "running",
+       "tag": "1:readers"
+      }
+     ]
+    }
+   },
+   {
+    "call": "agents.list",
+    "gives": {
+     "panes": []
+    }
+   },
+   {
+    "call": "agent.send",
+    "gives": {
+     "id": "m",
+     "state": "queued"
+    }
+   }
+  ],
+  "steps": [
+   {
+    "event": "pane.program_status_changed",
+    "with": {
+     "pane": "p2",
+     "data": {
+      "id": "",
+      "tag": "1:readers",
+      "turn": 1,
+      "state": "idle"
+     }
+    },
+    "not": [
+     {
+      "call": "agent.send"
+     }
+    ]
+   },
+   {
+    "wait": 1,
+    "want": [
+     {
+      "call": "agent.send",
+      "with": {
+       "pane": "p1",
+       "text": "#1 Result of readers (Readers).\nIt says:\n  Quick.\nAnswer with pass or back."
+      }
+     }
+    ]
+   }
+  ]
  }
 ]

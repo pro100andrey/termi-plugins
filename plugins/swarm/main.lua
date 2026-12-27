@@ -73,8 +73,8 @@ local function start(m, cfg)
   for _, item in ipairs(rest) do m.inbox[#m.inbox + 1] = item end
   for _ = 1, #rest do table.remove(items) end
   local t = m.task and rules.task(s, m.task)
-  local ask = {agent = m.agent, words = text, tag = rules.tag(s, m), label = m.name,
-    cwd = s.cwd, session = s.session, where = "tab"}
+  local ask = {agent = m.agent, words = text, label = m.name,
+    tag = rules.tag(s, m), cwd = s.cwd, session = s.session, where = "tab"}
   if m.role ~= "leader" then
     ask.pane = pane_of("leader")
     ask.where = m.role == "verifier" and "below" or "right"
@@ -100,7 +100,7 @@ local function start(m, cfg)
   if of ~= s then
     if ok then pcall(host.call, "pane.close", {pane = made.pane}) end
   elseif ok then
-    rules.started(s, m, made)
+    rules.started(s, config(), m, made, host.time())
   else
     rules.start_failed(s, m, tostring(made), host.time())
   end
@@ -424,7 +424,7 @@ local function reconcile(again)
         end
       end
       if found then
-        m.status, m.pane = "here", found
+        rules.arrived(s, config(), m, found, host.time())
       elseif again then
         m.status = "gone"
       else

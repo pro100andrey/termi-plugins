@@ -95,7 +95,7 @@ local function leader(s, cfg)
     "You lead a swarm of coding agents. The goal:\n" .. quoted(s.goal),
     "Change no file yourself: you divide the work and judge the results. "
       .. "You speak to the swarm like this. " .. HOW,
-    "1. Give out the tasks:\n  " .. commands.form("tasks"):sub(1, -5)
+    "1. Give out the tasks:\n  " .. commands.form("tasks"):sub(1, -4)
       .. [[,{"name":"guide","title":"The guide","words":"…",]]
       .. [["after":["readers"]}]}']] .. "\nEach task gets a worker of its "
       .. "own that knows only your words, in a new worktree and branch from "

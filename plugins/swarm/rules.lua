@@ -293,6 +293,12 @@ end
 
 -- the turn of what it was given came to its end
 function M.ended(s, cfg, m, now)
+  -- it may be quicker than the call that starts it: what it did is told on
+  -- when that has said its worktree
+  if m.status == "starting" then
+    m.over = true
+    return
+  end
   local asked = m.asked
   m.asked = nil
   if m.role == "worker" then
@@ -523,14 +529,23 @@ function M.take(s, action, now)
   return m
 end
 
+-- it is known to be in `pane`
+function M.arrived(s, cfg, m, pane, now)
+  m.status, m.pane = "here", pane
+  if m.over then
+    m.over = nil
+    M.ended(s, cfg, m, now)
+  end
+end
+
 -- it was started: `made` is what `agent.start` answered
-function M.started(s, m, made)
+function M.started(s, cfg, m, made, now)
   if m.status ~= "starting" then return end
-  m.status, m.pane = "here", made.pane
   local t = m.task and M.task(s, m.task)
   if t and made.worktree then
     t.worktree, t.branch = made.worktree.path, made.worktree.branch
   end
+  M.arrived(s, cfg, m, made.pane, now)
 end
 
 -- `agent.start` failed with `why`
