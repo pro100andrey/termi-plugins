@@ -54,7 +54,7 @@ function M.names(s)
     end
   end
   put("leader")
-  if s.verify then put("verifier") end
+  if s.who.verifier then put("verifier") end
   for _, m in ipairs(s.members) do put(m.name) end
   for _, t in ipairs(s.tasks) do put(t.name) end
   return names, seen

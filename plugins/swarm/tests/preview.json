@@ -7,13 +7,16 @@
     "session": "s1",
     "began": 1798299760,
     "status": "running",
-    "agents": {"leader": "claude", "worker": "codex"},
-    "verify": true,
+    "who": {
+      "leader": {"agent": "claude", "model": "opus"},
+      "worker": {"agent": "pi", "model": "local/qwen-coder"},
+      "verifier": {"agent": "codex"}
+    },
     "members": [
-      {"name": "leader", "role": "leader", "agent": "claude", "status": "here", "pane": "p1", "turn": 2, "inbox": []},
-      {"name": "readers", "role": "worker", "agent": "codex", "status": "here", "pane": "p2", "turn": 1, "inbox": [], "task": "readers"},
-      {"name": "guide", "role": "worker", "agent": "codex", "status": "here", "pane": "p3", "turn": 0, "inbox": [], "task": "guide", "state": "working", "flight": {"kind": "first", "items": [], "turn": 0}},
-      {"name": "verifier", "role": "verifier", "agent": "claude", "status": "here", "pane": "p4", "turn": 2, "inbox": []}
+      {"name": "leader", "role": "leader", "agent": "claude", "model": "opus", "status": "here", "pane": "p1", "turn": 2, "inbox": []},
+      {"name": "readers", "role": "worker", "agent": "pi", "model": "local/qwen-coder", "status": "here", "pane": "p2", "turn": 1, "inbox": [], "task": "readers"},
+      {"name": "guide", "role": "worker", "agent": "pi", "model": "local/qwen-coder", "status": "here", "pane": "p3", "turn": 0, "inbox": [], "task": "guide", "state": "working", "flight": {"kind": "first", "items": [], "turn": 0}},
+      {"name": "verifier", "role": "verifier", "agent": "codex", "status": "here", "pane": "p4", "turn": 2, "inbox": []}
     ],
     "tasks": [
       {"name": "readers", "title": "Move the readers", "words": "…", "after": [], "state": "ready", "worktree": "/home/you/store.1-readers", "branch": "swarm/1-readers", "summary": "31 tests pass."},

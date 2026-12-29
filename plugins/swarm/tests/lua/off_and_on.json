@@ -9,11 +9,6 @@
     "session": "s1",
     "began": 1767225600,
     "status": "running",
-    "agents": {
-     "leader": "claude",
-     "worker": "codex"
-    },
-    "verify": false,
     "members": [
      {
       "name": "leader",
@@ -78,6 +73,14 @@
     "used": {
      "starts": 3,
      "turns": 3
+    },
+    "who": {
+     "leader": {
+      "agent": "claude"
+     },
+     "worker": {
+      "agent": "codex"
+     }
     }
    }
   },
@@ -165,11 +168,6 @@
     "session": "s1",
     "began": 1767225600,
     "status": "running",
-    "agents": {
-     "leader": "claude",
-     "worker": "codex"
-    },
-    "verify": false,
     "members": [
      {
       "name": "leader",
@@ -212,6 +210,14 @@
     "used": {
      "starts": 3,
      "turns": 3
+    },
+    "who": {
+     "leader": {
+      "agent": "claude"
+     },
+     "worker": {
+      "agent": "codex"
+     }
     }
    }
   },

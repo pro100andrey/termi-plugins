@@ -15,6 +15,7 @@ local view = require("view")
 local store, ui = host.storage, host.ui
 
 local s = store.get("swarm") -- the swarm there is, or was
+if s and not s.who then s = nil end -- of a version before the models
 local timer
 -- the members whose start this copy of the plugin waits for
 local starting = {}
@@ -73,7 +74,7 @@ local function start(m, cfg)
   for _, item in ipairs(rest) do m.inbox[#m.inbox + 1] = item end
   for _ = 1, #rest do table.remove(items) end
   local t = m.task and rules.task(s, m.task)
-  local ask = {agent = m.agent, words = text, label = m.name,
+  local ask = {agent = m.agent, model = m.model, words = text, label = m.name,
     tag = rules.tag(s, m), cwd = s.cwd, session = s.session, where = "tab"}
   if m.role ~= "leader" then
     ask.pane = pane_of("leader")
@@ -197,6 +198,14 @@ function act.say(text)
   pump()
 end
 
+function act.again(name)
+  local m = s and rules.member(s, name)
+  if m and running() then
+    rules.again(s, m)
+    pump()
+  end
+end
+
 function act.send(name)
   local answer = ui.form{title = "Write to " .. name, submit = "Send",
     fields = {{key = "text", type = "text", title = "Message"}}}
@@ -228,8 +237,9 @@ end
 
 -- what would stop a swarm from working, before anything is started
 local function check(given)
-  for _, agent in ipairs{given.leader, given.worker} do
-    local plan = host.call("agent.plan", {agent = agent, cwd = given.cwd,
+  for _, who in pairs(given.who) do
+    local plan = host.call("agent.plan", {agent = who.agent,
+      model = who.model, cwd = given.cwd,
       worktree = {branch = "swarm/check"}})
     for _, fault in ipairs(plan.faults) do
       if fault.code ~= "branch_exists" and fault.code ~= "folder_exists" then
@@ -239,6 +249,13 @@ local function check(given)
   end
 end
 
+-- who the form asks for, in its order; `none`: it may be left out
+local ROLES = {
+  {key = "leader", title = "Leader"},
+  {key = "worker", title = "Workers"},
+  {key = "verifier", title = "Verifier", none = "None"},
+}
+
 host.on("action.start", function(at)
   if running() then
     error("a swarm is running: stop it first", 0)
@@ -247,25 +264,37 @@ host.on("action.start", function(at)
     error("start it from a pane that is in the repository", 0)
   end
   local agents = choices()
+  local fields = {{key = "goal", type = "text", title = "Goal", lines = 4}}
   local last = store.get("last") or {}
-  local answer = ui.form{title = "Start a swarm", submit = "Start", fields = {
-    {key = "goal", type = "text", title = "Goal", lines = 4},
-    {key = "leader", type = "choice", title = "Leader", choices = agents,
-      value = kept(last.leader, agents)},
-    {key = "worker", type = "choice", title = "Workers", choices = agents,
-      value = kept(last.worker, agents)},
-    {key = "verify", type = "flag", title = "Verifier",
-      label = "An agent checks each result first",
-      value = last.verify == true},
-  }}
+  for _, role in ipairs(ROLES) do
+    local before = last[role.key] or {}
+    local from = agents
+    if role.none then
+      from = {{value = "", title = role.none}, table.unpack(agents)}
+    end
+    local agent = kept(before.agent, from)
+    fields[#fields + 1] = {key = role.key, type = "choice",
+      title = role.title, choices = from, value = agent}
+    fields[#fields + 1] = {key = role.key .. "_model", type = "model",
+      title = "Model", agent = role.key,
+      value = agent == before.agent and before.model or ""}
+  end
+  local answer = ui.form{title = "Start a swarm", submit = "Start",
+    fields = fields}
   if not answer then return end
   local v = answer.values
   local goal = board.clean(v.goal, 2000)
   if goal == "" then error("a swarm needs a goal", 0) end
-  local given = {goal = goal, leader = v.leader, worker = v.worker,
-    verify = v.verify, cwd = at.cwd, session = at.session}
+  local given = {goal = goal, who = {}, cwd = at.cwd, session = at.session}
+  for _, role in ipairs(ROLES) do
+    local agent, model = v[role.key], v[role.key .. "_model"]
+    if agent ~= "" then
+      given.who[role.key] = {agent = agent, model = model ~= "" and model
+        or nil}
+    end
+  end
   check(given)
-  store.set("last", {leader = v.leader, worker = v.worker, verify = v.verify})
+  store.set("last", given.who)
   if running() then error("a swarm is running: stop it first", 0) end
   given.n = (store.get("count") or 0) + 1
   given.now = host.time()
@@ -327,9 +356,12 @@ end
 local function stated(m, turn, state)
   if turn < m.turn then rules.restarted(s, m) end
   if state then m.state = state end
+  if state == "working" then m.failed = nil end -- the person put it right
   if turn > m.turn then
     m.turn = turn
-    if m.flight and m.flight.kind == "first" then ended(m) end
+    if m.flight and m.flight.kind == "first" then
+      if state == "error" then rules.failed(s, m) else ended(m) end
+    end
   end
 end
 
@@ -349,7 +381,7 @@ host.on("agent.message", function(event)
   end
   if data.state == "done" then
     m.turn = math.max(m.turn, data.turn or 0)
-    ended(m)
+    if data.why == "error" then rules.failed(s, m) else ended(m) end
   elseif data.state == "not_taken" then
     board.notice(s, m.name .. " did not take a message",
       "Look at its pane: the words may stand there unsent.")
@@ -407,8 +439,8 @@ local function reconcile()
         stated(m, a.turn, state)
         -- the end of a message may have been missed
         if m.flight and m.flight == flight and a.turn > flight.turn
-          and (state == "idle" or state == "done") then
-          ended(m)
+          and (state == "idle" or state == "done" or state == "error") then
+          if state == "error" then rules.failed(s, m) else ended(m) end
         end
       end
     elseif m.status == "starting" and not starting[m] then

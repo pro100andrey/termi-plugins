@@ -4,11 +4,14 @@
 -- what is to be done outside is said by `next`, one thing at a time.
 --
 -- s = {n, goal, cwd, session, began, status = "running" or "stopped",
---      agents = {leader, worker}, verify, members, tasks, posts, last_post,
+--      who = {leader, worker, verifier or nil}, each {agent, model or nil},
+--      members, tasks, posts, last_post,
 --      pairs, shut, notices, used = {starts, turns}}
--- member = {name, role, agent, status, pane, turn, state, inbox, flight,
---      task}. status: "wanted" (to be started), "starting", "here", "gone",
---      "closed". flight: what it was given and has not ended its turn over.
+-- member = {name, role, agent, model, status, pane, turn, state, inbox,
+--      flight, failed, task}. model: nil for the agent's own default. status:
+--      "wanted" (to be started), "starting", "here", "gone", "closed". flight:
+--      what it was given and has not ended its turn over. failed: that turn
+--      ended in an error.
 -- task = {name, title, words, after, state, branch, worktree, done, summary}.
 --      state: "queued", "working", "checking", "ready" (the leader has it),
 --      "passed", "lost" (its worker is gone).
@@ -22,18 +25,18 @@ M.NEAR = 0.8 -- of a budget, where the person is told
 function M.new(given)
   local s = {n = given.n, goal = given.goal, cwd = given.cwd,
     session = given.session, began = given.now, status = "running",
-    agents = {leader = given.leader, worker = given.worker},
-    verify = given.verify, members = {}, tasks = {}, posts = {},
+    who = given.who, members = {}, tasks = {}, posts = {},
     last_post = 0, pairs = {}, shut = {}, notices = {},
     used = {starts = 0, turns = 0}}
-  M.join(s, "leader", "leader", given.leader)
+  M.join(s, "leader", "leader")
   return s
 end
 
 -- a member of that name, new or anew in its place
-function M.join(s, name, role, agent)
-  local m = {name = name, role = role, agent = agent, status = "wanted",
-    turn = 0, inbox = {}}
+function M.join(s, name, role)
+  local who = s.who[role]
+  local m = {name = name, role = role, agent = who.agent, model = who.model,
+    status = "wanted", turn = 0, inbox = {}}
   for i, old in ipairs(s.members) do
     if old.name == name then
       m.inbox, s.members[i] = old.inbox, m
@@ -83,12 +86,19 @@ function M.busy(m)
     or m.state == "working" or m.state == "blocked")
 end
 
--- REQ-AGT-186: one by one, those that are the workers' agent take turns. A
--- leader or a verifier that is another agent is not waited for
+-- whether two use one model, as far as it can be told: which one an agent
+-- opens by itself is not known
+local function alike(a, b)
+  return a.agent == b.agent
+    and (a.model == b.model or a.model == nil or b.model == nil)
+end
+
+-- REQ-AGT-186, 197: one by one, those of the workers' agent and model take
+-- turns. A leader or a verifier of another is not waited for
 function M.turn_free(s, cfg, m)
-  if not cfg.one_by_one or m.agent ~= s.agents.worker then return true end
+  if not cfg.one_by_one or not alike(m, s.who.worker) then return true end
   for _, other in ipairs(s.members) do
-    if other ~= m and other.agent == m.agent and M.busy(other) then
+    if other ~= m and alike(other, m) and M.busy(other) then
       return false
     end
   end
@@ -254,7 +264,7 @@ function M.answer(s, id, choice, now)
     end
   elseif ask.kind == "leader" then
     if choice == q.answers[1] then
-      local m = M.join(s, "leader", "leader", s.agents.leader)
+      local m = M.join(s, "leader", "leader")
       m.again = true
     else
       M.stop(s, false)
@@ -278,11 +288,11 @@ end
 -- a worker said what it did and its turn ended: the verifier looks, where one
 -- is to, else the leader has it
 function M.finish(s, cfg, t, now)
-  local check = s.verify and not M.spent(s, cfg, now)
+  local check = s.who.verifier and not M.spent(s, cfg, now)
     and not s.shut[board.pair(t.name, "verifier")]
   local verifier = M.member(s, "verifier")
   if check and (not verifier or verifier.status == "gone") then
-    M.join(s, "verifier", "verifier", s.agents.leader)
+    M.join(s, "verifier", "verifier")
   end
   t.summary, t.done, t.seen = t.done, nil, nil
   t.state = check and "checking" or "ready"
@@ -343,11 +353,34 @@ function M.ended(s, cfg, m, now)
   end
 end
 
+-- the turn of what it was given ended in an error, as where its model is not
+-- there. It keeps what it was given and its turn: to be told more would end
+-- the same way. It goes on where the person puts it right in its pane, or
+-- with `again`
+function M.failed(s, m)
+  if not m.flight then return end
+  m.failed = true
+  -- by the count of its turns alone from here: the message is over
+  m.flight.kind, m.flight.turn, m.flight.id = "first", m.turn, nil
+  if s.status ~= "running" then return end
+  board.notice(s, m.name .. " stopped with an error", (m.model
+    and "Its model is " .. m.model or "It has the default model of its agent")
+    .. ". Look at its pane: the model may not be there.", true)
+end
+
+-- the person says that it is put right
+function M.again(s, m)
+  if not m.failed then return end
+  m.failed, m.flight = nil, nil
+  M.say(s, m.name, "Your last turn ended in an error. Go on with what you "
+    .. "were given.")
+end
+
 -- the agent of a member is no more: it ended, or its pane was closed
 function M.gone(s, m, now)
   if m.status ~= "here" and m.status ~= "starting" then return end
   M.requeue(m)
-  m.status, m.state, m.pane = "gone", nil, nil
+  m.status, m.state, m.pane, m.failed = "gone", nil, nil, nil
   if s.status ~= "running" then return end
   if m.role == "leader" then
     M.question(s, {from = "swarm",
@@ -389,7 +422,7 @@ end
 function M.restarted(s, m)
   local first = m.flight and m.flight.kind == "first"
   M.requeue(m)
-  m.turn, m.state = 0, nil
+  m.turn, m.state, m.failed = 0, nil, nil
   if first and s.status == "running" then
     M.say(s, m.name, "The terminal server restarted while you worked. Go on "
       .. "with what you were given first, and speak as you were told to.")
@@ -469,13 +502,17 @@ function M.next(s, cfg, now)
     end
   end
   if spent or held then return nil end
+  -- another worker would meet the same error
+  for _, m in ipairs(s.members) do
+    if m.failed and alike(m, s.who.worker) then return nil end
+  end
   local at_work = 0
   for _, t in ipairs(s.tasks) do
     if t.state == "working" then at_work = at_work + 1 end
   end
   for _, t in ipairs(s.tasks) do
-    local new = {role = "worker", agent = s.agents.worker}
-    if t.state == "queued" and ready(s, t) and M.turn_free(s, cfg, new)
+    if t.state == "queued" and ready(s, t)
+      and M.turn_free(s, cfg, s.who.worker)
       and (cfg.one_by_one or at_work < cfg.workers) then
       return {kind = "start", task = t}
     end
@@ -508,7 +545,7 @@ function M.take(s, action, now)
   elseif action.kind == "start" then
     local t = action.task
     if t then
-      m = M.join(s, t.name, "worker", s.agents.worker)
+      m = M.join(s, t.name, "worker")
       m.task, m.since, t.state = t.name, now, "working"
       for _, id in ipairs(t.mail or {}) do m.inbox[#m.inbox + 1] = id end
       t.mail = nil

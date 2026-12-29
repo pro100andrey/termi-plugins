@@ -29,7 +29,10 @@
       "goal": "Move the store to the new schema",
       "leader": "claude",
       "worker": "codex",
-      "verify": false
+      "leader_model": "",
+      "worker_model": "",
+      "verifier": "",
+      "verifier_model": ""
      }
     }
    },
@@ -233,7 +236,10 @@
       "goal": "Move the store to the new schema",
       "leader": "claude",
       "worker": "codex",
-      "verify": false
+      "leader_model": "",
+      "worker_model": "",
+      "verifier": "",
+      "verifier_model": ""
      }
     }
    },
@@ -421,7 +427,10 @@
       "goal": "Move the store to the new schema",
       "leader": "claude",
       "worker": "codex",
-      "verify": false
+      "leader_model": "",
+      "worker_model": "",
+      "verifier": "",
+      "verifier_model": ""
      }
     }
    },
@@ -623,7 +632,10 @@
       "goal": "Move the store to the new schema",
       "leader": "claude",
       "worker": "codex",
-      "verify": false
+      "leader_model": "",
+      "worker_model": "",
+      "verifier": "",
+      "verifier_model": ""
      }
     }
    },
@@ -828,7 +840,10 @@
       "goal": "Move the store to the new schema",
       "leader": "claude",
       "worker": "codex",
-      "verify": false
+      "leader_model": "",
+      "worker_model": "",
+      "verifier": "",
+      "verifier_model": ""
      }
     }
    },
@@ -1007,7 +1022,10 @@
       "goal": "Move the store to the new schema",
       "leader": "claude",
       "worker": "codex",
-      "verify": false
+      "leader_model": "",
+      "worker_model": "",
+      "verifier": "",
+      "verifier_model": ""
      }
     }
    },
@@ -1170,7 +1188,10 @@
       "goal": "Move the store to the new schema",
       "leader": "claude",
       "worker": "codex",
-      "verify": false
+      "leader_model": "",
+      "worker_model": "",
+      "verifier": "",
+      "verifier_model": ""
      }
     }
    },
@@ -1377,7 +1398,10 @@
       "goal": "Move the store to the new schema",
       "leader": "claude",
       "worker": "codex",
-      "verify": false
+      "leader_model": "",
+      "worker_model": "",
+      "verifier": "",
+      "verifier_model": ""
      }
     }
    },
@@ -1549,7 +1573,10 @@
       "goal": "Move the store to the new schema",
       "leader": "claude",
       "worker": "codex",
-      "verify": false
+      "leader_model": "",
+      "worker_model": "",
+      "verifier": "",
+      "verifier_model": ""
      }
     }
    },
@@ -1701,7 +1728,10 @@
       "goal": "Move the store to the new schema",
       "leader": "claude",
       "worker": "codex",
-      "verify": false
+      "leader_model": "",
+      "worker_model": "",
+      "verifier": "",
+      "verifier_model": ""
      }
     }
    },
@@ -1800,11 +1830,6 @@
     "session": "s1",
     "began": 1767225600,
     "status": "running",
-    "agents": {
-     "leader": "claude",
-     "worker": "codex"
-    },
-    "verify": false,
     "members": [
      {
       "name": "leader",
@@ -1869,6 +1894,14 @@
     "used": {
      "starts": 3,
      "turns": 3
+    },
+    "who": {
+     "leader": {
+      "agent": "claude"
+     },
+     "worker": {
+      "agent": "codex"
+     }
     }
    }
   },
@@ -1949,7 +1982,10 @@
       "goal": "Move the store to the new schema",
       "leader": "claude",
       "worker": "codex",
-      "verify": false
+      "leader_model": "",
+      "worker_model": "",
+      "verifier": "",
+      "verifier_model": ""
      }
     }
    },
@@ -2204,7 +2240,10 @@
       "goal": "Move the store to the new schema",
       "leader": "claude",
       "worker": "codex",
-      "verify": false
+      "leader_model": "",
+      "worker_model": "",
+      "verifier": "",
+      "verifier_model": ""
      }
     }
    },
@@ -2415,7 +2454,10 @@
       "goal": "Move the store to the new schema",
       "leader": "claude",
       "worker": "codex",
-      "verify": false
+      "leader_model": "",
+      "worker_model": "",
+      "verifier": "",
+      "verifier_model": ""
      }
     }
    },
@@ -2625,11 +2667,6 @@
     "session": "s1",
     "began": 1767225600,
     "status": "running",
-    "agents": {
-     "leader": "claude",
-     "worker": "codex"
-    },
-    "verify": false,
     "members": [
      {
       "name": "leader",
@@ -2738,6 +2775,14 @@
     "used": {
      "starts": 3,
      "turns": 3
+    },
+    "who": {
+     "leader": {
+      "agent": "claude"
+     },
+     "worker": {
+      "agent": "codex"
+     }
     }
    }
   },
@@ -2807,11 +2852,6 @@
     "session": "s1",
     "began": 1767225600,
     "status": "running",
-    "agents": {
-     "leader": "claude",
-     "worker": "codex"
-    },
-    "verify": false,
     "members": [
      {
       "name": "leader",
@@ -2911,6 +2951,14 @@
     "used": {
      "starts": 3,
      "turns": 3
+    },
+    "who": {
+     "leader": {
+      "agent": "claude"
+     },
+     "worker": {
+      "agent": "codex"
+     }
     }
    }
   },

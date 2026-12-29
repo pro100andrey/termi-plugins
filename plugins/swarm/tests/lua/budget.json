@@ -29,7 +29,10 @@
       "goal": "Move the store to the new schema",
       "leader": "claude",
       "worker": "codex",
-      "verify": false
+      "leader_model": "",
+      "worker_model": "",
+      "verifier": "",
+      "verifier_model": ""
      }
     }
    },
@@ -283,7 +286,10 @@
       "goal": "Move the store to the new schema",
       "leader": "claude",
       "worker": "codex",
-      "verify": false
+      "leader_model": "",
+      "worker_model": "",
+      "verifier": "",
+      "verifier_model": ""
      }
     }
    },
@@ -538,7 +544,10 @@
       "goal": "Move the store to the new schema",
       "leader": "claude",
       "worker": "codex",
-      "verify": false
+      "leader_model": "",
+      "worker_model": "",
+      "verifier": "",
+      "verifier_model": ""
      }
     }
    },

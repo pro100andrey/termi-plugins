@@ -33,6 +33,11 @@ local function count(s, state)
   return n
 end
 
+-- the name of a model without who provides it; the whole is in its pane
+local function short(model)
+  return model:match("[^/]+$") or model
+end
+
 -- what a member is at, in a few words, and the tone of it
 local function line(s, cfg, m)
   local t = m.task and rules.task(s, m.task)
@@ -44,6 +49,7 @@ local function line(s, cfg, m)
   if asks(s, m.name) then
     return "Asks you: " .. first_line(asks(s, m.name).text), "waits"
   end
+  if m.failed then return "Stopped with an error", "bad" end
   if m.state == "blocked" then return "Waits for you in its pane", "waits" end
   local busy = rules.busy(m)
   if not busy and (#m.inbox > 0 or m.status == "wanted")
@@ -104,6 +110,8 @@ local function member_rows(s, cfg, now, act)
     local button
     if q then
       button = {title = "Answer", on = function() act.answer(q.id) end}
+    elseif m.failed and s.status == "running" then
+      button = {title = "Try again", on = function() act.again(m.name) end}
     elseif m.status == "here" and rules.busy(m) == false and t
       and t.worktree then
       button = {title = "Look at",
@@ -112,6 +120,7 @@ local function member_rows(s, cfg, now, act)
       button = {title = "Send", on = function() act.send(m.name) end}
     end
     local pane = m.pane
+    if m.model then said = said .. " · " .. short(m.model) end
     rows[#rows + 1] = {id = m.name, title = m.name, detail = said,
       mark = tone, icon = "program:" .. m.agent, sign = SIGNS[m.role],
       value = m.since and rules.busy(m)
@@ -200,8 +209,15 @@ local function needs(s, act)
     end
   end
   for _, m in ipairs(s.members) do
-    if m.status == "here" and m.state == "blocked" then
-      local pane = m.pane
+    local pane = m.pane
+    if m.failed and s.status == "running" then
+      rows[#rows + 1] = {id = "f" .. m.name, title = m.name
+        .. " stopped with an error", detail = m.model
+        and "Its model is " .. m.model
+        or "It has the default model of its agent", mark = "bad",
+        on = function() act.show(pane) end,
+        button = {title = "Try again", on = function() act.again(m.name) end}}
+    elseif m.status == "here" and m.state == "blocked" then
       rows[#rows + 1] = {id = "b" .. m.name, title = m.name .. " waits",
         detail = "It asks something in its pane", mark = "waits",
         button = {title = "Show", on = function() act.show(pane) end}}
