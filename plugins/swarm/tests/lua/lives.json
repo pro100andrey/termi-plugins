@@ -383,9 +383,7 @@
     ]
    },
    {
-    "press": "board",
-    "item": "2",
-    "part": "buttons.1",
+    "press": "q2 1",
     "want": [
      {
       "call": "agent.start",
@@ -2658,7 +2656,7 @@
   ]
  },
  {
-  "name": "a question that three newer posts moved up is under Needs you",
+  "name": "a question that newer posts moved up is answered above the board",
   "storage": {
    "swarm": {
     "n": 1,
@@ -2818,10 +2816,6 @@
      "id": "m",
      "state": "queued"
     }
-   },
-   {
-    "ui": "pick",
-    "gives": null
    }
   ],
   "steps": [
@@ -2831,19 +2825,17 @@
     }
    },
    {
-    "press": "waiting",
-    "item": "q1",
-    "part": "button",
+    "press": "q1 1",
     "want": [
      {
-      "ui": "pick"
+      "call": "agent.send"
      }
     ]
    }
   ]
  },
  {
-  "name": "a question among the newest posts is left to the board",
+  "name": "REQ-PLG-220 a question is answered in one place: the post, the member and the task have a mark and no button",
   "storage": {
    "swarm": {
     "n": 1,
@@ -2994,25 +2986,40 @@
      "id": "m",
      "state": "queued"
     }
-   },
-   {
-    "ui": "pick",
-    "gives": null
    }
   ],
   "steps": [
    {
     "shown": {
      "cwd": "/work/app"
-    }
+    },
+    "want": [
+     {
+      "ui": "panel",
+      "view": {
+       "nodes": {
+        "q1 1": {
+         "t": "button"
+        },
+        "board\t1": {
+         "mark": "waits"
+        },
+        "members\tleader": {
+         "mark": "waits",
+         "detail": "Asks you"
+        }
+       }
+      }
+     }
+    ]
    },
    {
-    "press": "waiting",
-    "item": "q1",
-    "part": "button",
+    "press": "board",
+    "item": "1",
+    "part": "buttons.1",
     "not": [
      {
-      "ui": "pick"
+      "call": "agent.send"
      }
     ]
    }

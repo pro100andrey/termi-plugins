@@ -206,12 +206,6 @@ function act.again(name)
   end
 end
 
-function act.send(name)
-  local answer = ui.form{title = "Write to " .. name, submit = "Send",
-    fields = {{key = "text", type = "text", title = "Message"}}}
-  if answer then act.say("@" .. name .. " " .. answer.values.text) end
-end
-
 ui.panel(function()
   return view.panel(s, config(), host.time(), act)
 end)

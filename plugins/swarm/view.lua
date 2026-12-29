@@ -10,9 +10,6 @@ local M = {}
 local SIGNS = {leader = {icon = "leader", label = "leader"},
   worker = {icon = "worker", label = "worker"},
   verifier = {icon = "shield", label = "verifier"}}
--- so many of the newest posts are on view under a narrow panel
-local ON_VIEW = 3
-
 -- of a text that may be marked up, as a row shows it: rows draw no markup
 local function first_line(text, max)
   return board.clean((text or ""):match("[^\n]*"):gsub("`", ""), max or 120)
@@ -47,7 +44,7 @@ local function line(s, cfg, m)
       t and t.state == "passed" and "good" or "quiet"
   end
   if asks(s, m.name) then
-    return "Asks you: " .. first_line(asks(s, m.name).text), "waits"
+    return "Asks you", "waits"
   end
   if m.failed then return "Stopped with an error", "bad" end
   if m.state == "blocked" then return "Waits for you in its pane", "waits" end
@@ -77,10 +74,13 @@ end
 local SAID = {queued = "Next", working = "At work", checking = "Being checked",
   ready = "The leader looks", passed = "Passed", lost = "Its worker is gone"}
 local TONE = {queued = "quiet", working = "busy", checking = "busy",
-  ready = "waits", passed = "good", lost = "bad"}
+  ready = "busy", passed = "good", lost = "bad"}
 
 local function task_rows(s, act)
-  local rows = {}
+  local rows, asked = {}, {}
+  for _, q in ipairs(board.open_questions(s)) do
+    if q.about then asked[q.about] = true end
+  end
   for _, t in ipairs(s.tasks) do
     local said = SAID[t.state]
     if t.state == "queued" then
@@ -96,7 +96,8 @@ local function task_rows(s, act)
     -- one that waits has a row of one line, where its name would leave no
     -- room for its title
     local who = t.state == "queued" and "" or t.name .. " · "
-    rows[#rows + 1] = {id = t.name, title = t.title, mark = TONE[t.state],
+    rows[#rows + 1] = {id = t.name, title = t.title,
+      mark = asked[t.name] and "waits" or TONE[t.state],
       detail = who .. said
         .. (t.summary and " · " .. first_line(t.summary) or ""),
       button = where and {title = "Look at",
@@ -109,26 +110,12 @@ local function member_rows(s, cfg, now, act)
   local rows = {}
   for _, m in ipairs(s.members) do
     local said, tone = line(s, cfg, m)
-    local q, t = asks(s, m.name), m.task and rules.task(s, m.task)
-    local button
-    if q then
-      button = {title = "Answer", on = function() act.answer(q.id) end}
-    elseif m.failed and s.status == "running" then
-      button = {title = "Try again", on = function() act.again(m.name) end}
-    elseif m.status == "here" and rules.busy(m) == false and t
-      and t.worktree then
-      button = {title = "Look at",
-        on = function() act.look(t.worktree) end}
-    elseif m.status == "here" and s.status == "running" then
-      button = {title = "Send", on = function() act.send(m.name) end}
-    end
     local pane = m.pane
     if m.model then said = said .. " · " .. short(m.model) end
     rows[#rows + 1] = {id = m.name, title = m.name, detail = said,
       mark = tone, icon = "program:" .. m.agent, sign = SIGNS[m.role],
       value = m.since and rules.busy(m)
         and math.floor((now - m.since) / 60) .. "m" or nil,
-      button = button,
       on = pane and function() act.show(pane) end or nil}
   end
   return rows
@@ -146,27 +133,18 @@ local function people(s)
   return out
 end
 
-local function posts(s, act)
+-- a question is answered above the board; here is what it was, and what the
+-- person said
+local function posts(s)
   local out = {}
   for i, p in ipairs(s.posts) do
-    local text, buttons = p.text, nil
-    if p.ask and p.answered then
-      text = text .. "\n\n*Answered: " .. p.answered .. "*"
-    elseif p.ask and s.status == "running" then
-      buttons = {}
-      for j, answer in ipairs(p.answers) do
-        buttons[#buttons + 1] = {title = answer, primary = j == 1,
-          on = function() act.answer(p.id, answer) end}
-      end
-      local t = p.about and rules.task(s, p.about)
-      if t and t.worktree then
-        table.insert(buttons, 2, {title = "Look at",
-          on = function() act.look(t.worktree) end})
-      end
-    end
     local writer = rules.member(s, p.from)
-    out[i] = {id = p.id, from = p.from, to = p.to, at = p.at, text = text,
-      sign = writer and SIGNS[writer.role], buttons = buttons}
+    out[i] = {id = p.id, from = p.from, to = p.to, at = p.at,
+      text = p.ask and p.answered
+        and p.text .. "\n\n*Answered: " .. p.answered .. "*" or p.text,
+      sign = writer and SIGNS[writer.role],
+      mark = p.ask and not p.answered and s.status == "running" and "waits"
+        or nil}
   end
   return out
 end
@@ -195,22 +173,28 @@ local function graph(s, cfg, act)
   return ui.graph{id = "team", play = true, nodes = nodes, edges = edges}
 end
 
--- what waits for the person and is not in front of them: open questions that
--- newer posts have moved up the board, and agents that ask in a pane. Which
--- tab is open is the app's to know, so a question among the newest posts is
--- left to the board, where its buttons are.
+-- what waits for the person: the questions with their answers, and agents that
+-- stopped or ask in a pane. It is the one place where they answer, whatever
+-- tab is open below
 local function needs(s, act)
-  local rows, newest = {}, {}
-  for i = math.max(1, #s.posts - ON_VIEW + 1), #s.posts do
-    newest[s.posts[i].id] = true
-  end
-  for _, q in ipairs(board.open_questions(s)) do
-    if not newest[q.id] then
-      rows[#rows + 1] = {id = "q" .. q.id, title = first_line(q.text, 80),
-        detail = q.from .. " asks", mark = "waits",
-        button = {title = "Answer", on = function() act.answer(q.id) end}}
+  local out = {}
+  if s.status == "running" then
+    for _, q in ipairs(board.open_questions(s)) do
+      local buttons = {ui.text{"**" .. q.from .. " asks**  \n" .. q.text,
+        id = "ask " .. q.id}}
+      for i, answer in ipairs(q.answers) do
+        buttons[#buttons + 1] = ui.button{answer, id = "q" .. q.id .. " " .. i,
+          primary = i == 1, on = function() act.answer(q.id, answer) end}
+      end
+      local t = q.about and rules.task(s, q.about)
+      if t and t.worktree then
+        table.insert(buttons, 3, ui.button{"Look at", id = "look " .. q.id,
+          on = function() act.look(t.worktree) end})
+      end
+      out[#out + 1] = ui.row(buttons)
     end
   end
+  local rows = {}
   for _, m in ipairs(s.members) do
     local pane = m.pane
     if m.failed and s.status == "running" then
@@ -226,7 +210,10 @@ local function needs(s, act)
         button = {title = "Show", on = function() act.show(pane) end}}
     end
   end
-  return rows
+  local all = #out + #rows
+  if rows[1] then out[#out + 1] = ui.list{id = "waiting", rows = rows} end
+  return all > 0 and ui.section{"Needs you", id = "needs", count = all,
+    table.unpack(out)}, all
 end
 
 local function empty(act)
@@ -244,24 +231,24 @@ local function drawn(s, cfg, now, act)
   local right = s.status == "stopped" and "stopped"
     or math.floor(math.max(0, now - s.began) / 60) .. " min"
   if all > 0 then right = passed .. " of " .. all .. ", " .. right end
-  local rows = needs(s, act)
+  local asked, waiting = needs(s, act)
   local here = 0
   for _, m in ipairs(s.members) do
     if m.status == "here" or m.status == "starting" then here = here + 1 end
   end
   local running = s.status == "running"
   return {
-    head = {title = first_line(s.goal, 60),
+    -- a question has a mark at the post, the member and the task: it is one
+    head = {title = first_line(s.goal, 60), count = waiting,
       progress = all > 0 and passed / all or 0, right = right},
     people = people(s),
-    rows[1] and ui.section{"Needs you", id = "needs", count = #rows,
-      ui.list{id = "waiting", rows = rows}},
+    asked,
     -- columns where the panel has the width, tabs where it has not
     ui.tabs{
       beside = true,
       ui.tab{"Board", id = "board-tab", count = #s.posts,
         ui.feed{id = "board", find = true, older = s.older,
-          posts = posts(s, act)},
+          posts = posts(s)},
         running and ui.field{id = "say",
           hint = "Write to the leader, or @name", submit = "Send",
           on = act.say},
@@ -270,15 +257,15 @@ local function drawn(s, cfg, now, act)
         ui.list{id = "members", rows = member_rows(s, cfg, now, act)},
         all > 0 and ui.section{"Tasks", id = "tasks", count = all,
           ui.list{id = "task-rows", rows = task_rows(s, act)}},
+        ui.section{"Graph", id = "graph", count = #s.posts, folded = true,
+          graph(s, cfg, act),
+          ui.text{"Who wrote to whom, thicker with each post.",
+            id = "legend"}},
         ui.text{rules.budget(s, cfg, s.ended or now), id = "budget"},
         running
           and ui.button{"Stop the swarm", id = "stop", on = act.stop}
           or ui.button{"Start a swarm…", id = "start", primary = true,
             on = act.start},
-      },
-      ui.tab{"Graph", id = "graph-tab",
-        graph(s, cfg, act),
-        ui.text{"Who wrote to whom, thicker with each post.", id = "legend"},
       },
     },
   }

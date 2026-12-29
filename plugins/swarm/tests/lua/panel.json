@@ -1,6 +1,6 @@
 [
  {
-  "name": "the panel: board, members and graph as columns where there is room, and a task that waits says what for in few words",
+  "name": "the panel: what asks above, the board beside the members, their tasks and the folded graph",
   "storage": {
    "swarm": {
     "n": 1,
@@ -264,7 +264,37 @@
         },
         "task-rows\tguide": {
          "detail": "guide · At work"
+        },
+        "needs": {
+         "t": "section",
+         "count": 1
+        },
+        "q6 1": {
+         "title": "Let it in",
+         "primary": true
+        },
+        "look 6": {
+         "title": "Look at"
+        },
+        "q6 2": {
+         "title": "Not yet"
+        },
+        "graph": {
+         "t": "section",
+         "folded": true
+        },
+        "board\t6": {
+         "mark": "waits"
+        },
+        "members\tleader": {
+         "mark": "waits"
+        },
+        "task-rows\treaders": {
+         "mark": "waits"
         }
+       },
+       "head": {
+        "count": 1
        }
       }
      }

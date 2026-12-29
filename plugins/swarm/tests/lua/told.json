@@ -719,9 +719,7 @@
     ]
    },
    {
-    "press": "board",
-    "item": "9",
-    "part": "buttons.1",
+    "press": "q9 1",
     "want": [
      {
       "call": "agent.send",
@@ -971,9 +969,7 @@
     ]
    },
    {
-    "press": "board",
-    "item": "3",
-    "part": "buttons.2",
+    "press": "look 3",
     "want": [
      {
       "ui": "diff",
@@ -987,9 +983,7 @@
     ]
    },
    {
-    "press": "board",
-    "item": "3",
-    "part": "buttons.1",
+    "press": "q3 1",
     "want": [
      {
       "call": "agent.send",
@@ -1006,9 +1000,7 @@
     ]
    },
    {
-    "press": "board",
-    "item": "3",
-    "part": "buttons.1",
+    "press": "q3 1",
     "not": [
      {
       "call": "agent.send"
