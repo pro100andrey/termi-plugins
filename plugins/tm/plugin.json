@@ -1,7 +1,7 @@
 {
   "id": "tm",
   "name": "tm",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "api": 1,
   "about": "Tasks of the tracker tm beside the panes",
   "license": "MIT",
@@ -25,7 +25,7 @@
       "key": "agent",
       "type": "choice",
       "title": "Agent to start",
-      "choices": ["claude", "codex", "pi", "agy", "gemini", "opencode"]
+      "choices": ["claude", "codex", "pi", "agy", "opencode"]
     },
     {
       "key": "where",
