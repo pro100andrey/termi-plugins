@@ -184,7 +184,8 @@ local function needs(s, act)
         id = "ask " .. q.id}}
       for i, answer in ipairs(q.answers) do
         buttons[#buttons + 1] = ui.button{answer, id = "q" .. q.id .. " " .. i,
-          primary = i == 1, on = function() act.answer(q.id, answer) end}
+          primary = i == 1, person = true,
+          on = function() act.answer(q.id, answer) end}
       end
       local t = q.about and rules.task(s, q.about)
       if t and t.worktree then
