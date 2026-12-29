@@ -427,7 +427,7 @@
     "steps": [
       {"shown": {"pane": "p1", "cwd": "/work/alpha", "session": "s1"}},
       {"press": "tasks", "part": "chosen", "value": "review pr t-1"},
-      {"press": "work t-1", "part": "seen", "value": "2 5"},
+      {"press": "work t-1", "part": "seen", "value": "2 5 0"},
       {"wait": 1, "want": [{"ui": "panel", "view": {"nodes": {"seen": {"text": "2 of 5 files looked at"}, "accept t-1": {"primary": true}, "done": {"folded": true}}}}], "not": [{"ui": "panel", "view": {"nodes": {"look": {"t": "button"}}}}]}
     ]
   },
@@ -450,7 +450,7 @@
     "steps": [
       {"shown": {"pane": "p1", "cwd": "/work/alpha", "session": "s1"}},
       {"press": "tasks", "part": "chosen", "value": "review pr t-1"},
-      {"press": "work t-1", "part": "seen", "value": "5 5"},
+      {"press": "work t-1", "part": "seen", "value": "5 5 0"},
       {"press": "accept t-1", "want": [{"run": ["tm", "--json", "task", "verify", "t-1", "--unrev=0"]}], "not": [{"ui": "confirm"}]},
       {"wait": 1, "want": [{"ui": "panel", "view": {"head": {"count": 1}}}], "not": [{"ui": "panel", "view": {"nodes": {"tasks\treview pr t-1": {"title": "Mend the lamp"}}}}]}
     ]
@@ -473,7 +473,7 @@
     "steps": [
       {"shown": {"pane": "p1", "cwd": "/work/alpha", "session": "s1"}},
       {"press": "tasks", "part": "chosen", "value": "review pr t-1"},
-      {"press": "work t-1", "part": "seen", "value": "2 5"},
+      {"press": "work t-1", "part": "seen", "value": "2 5 0"},
       {"press": "accept t-1", "want": [{"ui": "confirm", "ask": {"title": "Accept with 3 of 5 files not looked at?", "body": "Mend the lamp"}}, {"run": ["tm", "--json", "task", "verify", "t-1", "--unrev=3"]}]}
     ]
   },
@@ -558,7 +558,7 @@
     "steps": [
       {"shown": {"pane": "p1", "cwd": "/work/alpha", "session": "s1"}},
       {"press": "tasks", "part": "chosen", "value": "review pr t-1"},
-      {"press": "work t-1", "part": "seen", "value": "5 5"},
+      {"press": "work t-1", "part": "seen", "value": "5 5 0"},
       {"press": "accept t-1", "with": {"pane": "p1", "cwd": "/work/alpha", "session": "s1"}, "want": [{"ui": "confirm", "ask": {"title": "tm did not take it", "body": "tm failed: only a person accepts"}}, {"call": "pane.split", "with": {"command": ["tm", "tui"]}}]},
       {"wait": 1, "want": [{"ui": "panel", "view": {"nodes": {"accept t-1": {"t": "button"}}}}]}
     ]
@@ -751,5 +751,136 @@
       {"shown": {"pane": "p1", "cwd": "/work/alpha", "session": "s1"}},
       {"wait": 1, "want": [{"ui": "panel", "view": {"nodes": {"tasks": {"in": ["tasks\t\nlook po", "tasks\t\nlook pr"], "note": "31 ready"}}}}]}
     ]
+  },
+  {
+    "name": "With a commit that is nowhere here Accept asks, however many files were looked at",
+    "answers": [
+      {"call": "pane.list", "gives": {"panes": [{"id": "p1", "cwd": "/work/alpha", "session": "s1", "state": "running"}, {"id": "p2", "cwd": "/work/other", "session": "s1", "state": "running"}]}},
+      {"call": "agents.list", "gives": {"panes": []}},
+      {"run": ["tm", "--json", "project", "get"], "cwd": "/work/alpha", "gives": "{\"id\": \"pr\", \"name\": \"alpha\"}"},
+      {"run": ["tm", "--json", "project", "get"], "cwd": "/work/other", "gives": {"code": 2, "err": "{\"error\": {\"code\": \"INVALID_FIELD\", \"message\": \"no project\"}}"}},
+      {"run": ["tm", "--json", "status"], "gives": "{\"claims\": [], \"reviews\": [{\"id\": \"t-1\", \"title\": \"Mend the lamp\", \"submittedBy\": \"codex\", \"waitingSeconds\": 7200, \"enteredReviewAt\": \"2026-01-05T10:00:00Z\", \"deliverables\": [{\"kind\": \"git_commit\", \"reference\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"label\": null}, {\"kind\": \"git_commit\", \"reference\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\", \"label\": null}, {\"kind\": \"result\", \"reference\": null, \"label\": null}]}, {\"id\": \"t-2\", \"title\": \"Trim the wick\", \"submittedBy\": \"codex\", \"waitingSeconds\": 60, \"enteredReviewAt\": \"2026-01-05T10:00:00Z\", \"deliverables\": [{\"kind\": \"result\", \"reference\": null, \"label\": null}]}], \"front\": [], \"frontTotal\": 0, \"waiting\": {\"questions\": []}}"},
+      {"run": ["tm", "--json", "resources"], "gives": "{\"resources\": []}"},
+      {"run": ["tm", "--json", "list", "--status", "inReview"], "gives": "{\"tasks\": [{\"id\": \"t-1\", \"alias\": \"lamp\"}, {\"id\": \"t-2\", \"alias\": \"wick\"}]}"},
+      {"run": ["tm", "--json", "deliverables", "t-1"], "gives": "{\"deliverables\": [{\"kind\": \"result\", \"content\": \"The lamp has a new wick.\"}]}"},
+      {"run": ["tm", "--json", "task", "admission", "t-1"], "gives": "{\"mayAccept\": true}"},
+      {"ui": "confirm", "gives": true},
+      {"run": ["tm", "--json", "task", "verify", "t-1", "--unrev=-1"], "gives": "{}"}
+    ],
+    "steps": [
+      {"shown": {"pane": "p1", "cwd": "/work/alpha", "session": "s1"}},
+      {"press": "tasks", "part": "chosen", "value": "review pr t-1"},
+      {"press": "work t-1", "part": "seen", "value": "0 0 2"},
+      {"wait": 1, "want": [{"ui": "panel", "view": {"nodes": {"look": {"t": "button"}}}}]},
+      {"press": "work t-1", "part": "seen", "value": "5 5 1", "want": [{"ui": "panel", "view": {"nodes": {"seen": {"text": "5 of 5 files looked at, 1 commit not listed"}}}}]},
+      {"press": "accept t-1", "want": [{"ui": "confirm", "ask": {"title": "Accept with 1 of 2 commits not listed?"}}, {"run": ["tm", "--json", "task", "verify", "t-1", "--unrev=-1"]}]}
+    ]
+  },
+  {
+    "name": "The commits past the fiftieth were not looked at",
+    "answers": [
+      {"call": "pane.list", "gives": {"panes": [{"id": "p1", "cwd": "/work/alpha", "session": "s1", "state": "running"}, {"id": "p2", "cwd": "/work/other", "session": "s1", "state": "running"}]}},
+      {"call": "agents.list", "gives": {"panes": []}},
+      {"run": ["tm", "--json", "project", "get"], "cwd": "/work/alpha", "gives": "{\"id\": \"pr\", \"name\": \"alpha\"}"},
+      {"run": ["tm", "--json", "project", "get"], "cwd": "/work/other", "gives": {"code": 2, "err": "{\"error\": {\"code\": \"INVALID_FIELD\", \"message\": \"no project\"}}"}},
+      {"run": ["tm", "--json", "status"], "gives": "{\"claims\": [], \"reviews\": [{\"id\": \"t-1\", \"title\": \"Mend the lamp\", \"submittedBy\": \"codex\", \"waitingSeconds\": 7200, \"enteredReviewAt\": \"2026-01-05T10:00:00Z\", \"deliverables\": [{\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000001\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000002\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000003\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000004\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000005\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000006\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000007\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000008\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000009\"}, {\"kind\": \"git_commit\", \"reference\": \"000000000000000000000000000000000000000a\"}, {\"kind\": \"git_commit\", \"reference\": \"000000000000000000000000000000000000000b\"}, {\"kind\": \"git_commit\", \"reference\": \"000000000000000000000000000000000000000c\"}, {\"kind\": \"git_commit\", \"reference\": \"000000000000000000000000000000000000000d\"}, {\"kind\": \"git_commit\", \"reference\": \"000000000000000000000000000000000000000e\"}, {\"kind\": \"git_commit\", \"reference\": \"000000000000000000000000000000000000000f\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000010\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000011\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000012\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000013\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000014\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000015\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000016\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000017\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000018\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000019\"}, {\"kind\": \"git_commit\", \"reference\": \"000000000000000000000000000000000000001a\"}, {\"kind\": \"git_commit\", \"reference\": \"000000000000000000000000000000000000001b\"}, {\"kind\": \"git_commit\", \"reference\": \"000000000000000000000000000000000000001c\"}, {\"kind\": \"git_commit\", \"reference\": \"000000000000000000000000000000000000001d\"}, {\"kind\": \"git_commit\", \"reference\": \"000000000000000000000000000000000000001e\"}, {\"kind\": \"git_commit\", \"reference\": \"000000000000000000000000000000000000001f\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000020\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000021\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000022\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000023\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000024\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000025\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000026\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000027\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000028\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000029\"}, {\"kind\": \"git_commit\", \"reference\": \"000000000000000000000000000000000000002a\"}, {\"kind\": \"git_commit\", \"reference\": \"000000000000000000000000000000000000002b\"}, {\"kind\": \"git_commit\", \"reference\": \"000000000000000000000000000000000000002c\"}, {\"kind\": \"git_commit\", \"reference\": \"000000000000000000000000000000000000002d\"}, {\"kind\": \"git_commit\", \"reference\": \"000000000000000000000000000000000000002e\"}, {\"kind\": \"git_commit\", \"reference\": \"000000000000000000000000000000000000002f\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000030\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000031\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000032\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000033\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000034\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000035\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000036\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000037\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000038\"}, {\"kind\": \"git_commit\", \"reference\": \"0000000000000000000000000000000000000039\"}, {\"kind\": \"git_commit\", \"reference\": \"000000000000000000000000000000000000003a\"}, {\"kind\": \"git_commit\", \"reference\": \"000000000000000000000000000000000000003b\"}, {\"kind\": \"git_commit\", \"reference\": \"000000000000000000000000000000000000003c\"}]}, {\"id\": \"t-2\", \"title\": \"Trim the wick\", \"submittedBy\": \"codex\", \"waitingSeconds\": 60, \"enteredReviewAt\": \"2026-01-05T10:00:00Z\", \"deliverables\": [{\"kind\": \"result\", \"reference\": null, \"label\": null}]}], \"front\": [], \"frontTotal\": 0, \"waiting\": {\"questions\": []}}"},
+      {"run": ["tm", "--json", "resources"], "gives": "{\"resources\": []}"},
+      {"run": ["tm", "--json", "list", "--status", "inReview"], "gives": "{\"tasks\": [{\"id\": \"t-1\", \"alias\": \"lamp\"}, {\"id\": \"t-2\", \"alias\": \"wick\"}]}"},
+      {"run": ["tm", "--json", "deliverables", "t-1"], "gives": "{\"deliverables\": [{\"kind\": \"result\", \"content\": \"The lamp has a new wick.\"}]}"},
+      {"run": ["tm", "--json", "task", "admission", "t-1"], "gives": "{\"mayAccept\": true}"},
+      {"ui": "confirm", "gives": true},
+      {"run": ["tm", "--json", "task", "verify", "t-1", "--unrev=-1"], "gives": "{}"}
+    ],
+    "steps": [
+      {"shown": {"pane": "p1", "cwd": "/work/alpha", "session": "s1"}},
+      {"press": "tasks", "part": "chosen", "value": "review pr t-1"},
+      {"press": "work t-1", "part": "seen", "value": "9 9 0"},
+      {"press": "accept t-1", "want": [{"ui": "confirm", "ask": {"title": "Accept with 10 of 60 commits not listed?"}}, {"run": ["tm", "--json", "task", "verify", "t-1", "--unrev=-1"]}]}
+    ]
+  },
+  {
+    "name": "What was looked at is known before the row is chosen",
+    "answers": [
+      {"call": "pane.list", "gives": {"panes": [{"id": "p1", "cwd": "/work/alpha", "session": "s1", "state": "running"}, {"id": "p2", "cwd": "/work/other", "session": "s1", "state": "running"}]}},
+      {"call": "agents.list", "gives": {"panes": []}},
+      {"run": ["tm", "--json", "project", "get"], "cwd": "/work/alpha", "gives": "{\"id\": \"pr\", \"name\": \"alpha\"}"},
+      {"run": ["tm", "--json", "project", "get"], "cwd": "/work/other", "gives": {"code": 2, "err": "{\"error\": {\"code\": \"INVALID_FIELD\", \"message\": \"no project\"}}"}},
+      {"run": ["tm", "--json", "status"], "gives": "{\"claims\": [], \"reviews\": [{\"id\": \"t-1\", \"title\": \"Mend the lamp\", \"submittedBy\": \"codex\", \"waitingSeconds\": 7200, \"enteredReviewAt\": \"2026-01-05T10:00:00Z\", \"deliverables\": [{\"kind\": \"git_commit\", \"reference\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"label\": null}, {\"kind\": \"git_commit\", \"reference\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\", \"label\": null}, {\"kind\": \"result\", \"reference\": null, \"label\": null}]}, {\"id\": \"t-2\", \"title\": \"Trim the wick\", \"submittedBy\": \"codex\", \"waitingSeconds\": 60, \"enteredReviewAt\": \"2026-01-05T10:00:00Z\", \"deliverables\": [{\"kind\": \"result\", \"reference\": null, \"label\": null}]}], \"front\": [], \"frontTotal\": 0, \"waiting\": {\"questions\": []}}"},
+      {"run": ["tm", "--json", "resources"], "gives": "{\"resources\": []}"},
+      {"run": ["tm", "--json", "list", "--status", "inReview"], "gives": "{\"tasks\": [{\"id\": \"t-1\", \"alias\": \"lamp\"}, {\"id\": \"t-2\", \"alias\": \"wick\"}]}"},
+      {"run": ["tm", "--json", "deliverables", "t-1"], "gives": "{\"deliverables\": [{\"kind\": \"result\", \"content\": \"The lamp has a new wick.\"}]}"},
+      {"run": ["tm", "--json", "task", "admission", "t-1"], "gives": "{\"mayAccept\": true}"},
+      {"run": ["tm", "--json", "task", "verify", "t-1", "--unrev=0"], "gives": "{}"}
+    ],
+    "steps": [
+      {"shown": {"pane": "p1", "cwd": "/work/alpha", "session": "s1"}},
+      {"press": "work t-1", "part": "seen", "value": "5 5 0"},
+      {"press": "accept t-1", "want": [{"run": ["tm", "--json", "task", "verify", "t-1", "--unrev=0"]}], "not": [{"ui": "confirm"}]}
+    ]
+  },
+  {
+    "name": "What was looked at outlives a start of the plugin",
+    "answers": [
+      {"call": "pane.list", "gives": {"panes": [{"id": "p1", "cwd": "/work/alpha", "session": "s1", "state": "running"}, {"id": "p2", "cwd": "/work/other", "session": "s1", "state": "running"}]}},
+      {"call": "agents.list", "gives": {"panes": []}},
+      {"run": ["tm", "--json", "project", "get"], "cwd": "/work/alpha", "gives": "{\"id\": \"pr\", \"name\": \"alpha\"}"},
+      {"run": ["tm", "--json", "project", "get"], "cwd": "/work/other", "gives": {"code": 2, "err": "{\"error\": {\"code\": \"INVALID_FIELD\", \"message\": \"no project\"}}"}},
+      {"run": ["tm", "--json", "status"], "gives": "{\"claims\": [], \"reviews\": [{\"id\": \"t-1\", \"title\": \"Mend the lamp\", \"submittedBy\": \"codex\", \"waitingSeconds\": 7200, \"enteredReviewAt\": \"2026-01-05T10:00:00Z\", \"deliverables\": [{\"kind\": \"git_commit\", \"reference\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"label\": null}, {\"kind\": \"git_commit\", \"reference\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\", \"label\": null}, {\"kind\": \"result\", \"reference\": null, \"label\": null}]}, {\"id\": \"t-2\", \"title\": \"Trim the wick\", \"submittedBy\": \"codex\", \"waitingSeconds\": 60, \"enteredReviewAt\": \"2026-01-05T10:00:00Z\", \"deliverables\": [{\"kind\": \"result\", \"reference\": null, \"label\": null}]}], \"front\": [], \"frontTotal\": 0, \"waiting\": {\"questions\": []}}"},
+      {"run": ["tm", "--json", "resources"], "gives": "{\"resources\": []}"},
+      {"run": ["tm", "--json", "list", "--status", "inReview"], "gives": "{\"tasks\": [{\"id\": \"t-1\", \"alias\": \"lamp\"}, {\"id\": \"t-2\", \"alias\": \"wick\"}]}"},
+      {"run": ["tm", "--json", "deliverables", "t-1"], "gives": "{\"deliverables\": [{\"kind\": \"result\", \"content\": \"The lamp has a new wick.\"}]}"},
+      {"run": ["tm", "--json", "task", "admission", "t-1"], "gives": "{\"mayAccept\": true}"},
+      {"run": ["tm", "--json", "task", "verify", "t-1", "--unrev=0"], "gives": "{}"}
+    ],
+    "steps": [
+      {"shown": {"pane": "p1", "cwd": "/work/alpha", "session": "s1"}},
+      {"press": "tasks", "part": "chosen", "value": "review pr t-1"},
+      {"wait": 1, "want": [{"ui": "panel", "view": {"nodes": {"seen": {"text": "5 of 5 files looked at"}}}}]},
+      {"press": "accept t-1", "want": [{"run": ["tm", "--json", "task", "verify", "t-1", "--unrev=0"]}], "not": [{"ui": "confirm"}]}
+    ],
+    "storage": {"looked": {"t-1": {"project": "pr", "of": "aaaaaaaaaaaa bbbbbbbbbbbb", "seen": 5, "files": 5, "missing": 0}}}
+  },
+  {
+    "name": "What was looked at of other commits counts for nothing",
+    "answers": [
+      {"call": "pane.list", "gives": {"panes": [{"id": "p1", "cwd": "/work/alpha", "session": "s1", "state": "running"}, {"id": "p2", "cwd": "/work/other", "session": "s1", "state": "running"}]}},
+      {"call": "agents.list", "gives": {"panes": []}},
+      {"run": ["tm", "--json", "project", "get"], "cwd": "/work/alpha", "gives": "{\"id\": \"pr\", \"name\": \"alpha\"}"},
+      {"run": ["tm", "--json", "project", "get"], "cwd": "/work/other", "gives": {"code": 2, "err": "{\"error\": {\"code\": \"INVALID_FIELD\", \"message\": \"no project\"}}"}},
+      {"run": ["tm", "--json", "status"], "gives": "{\"claims\": [], \"reviews\": [{\"id\": \"t-1\", \"title\": \"Mend the lamp\", \"submittedBy\": \"codex\", \"waitingSeconds\": 7200, \"enteredReviewAt\": \"2026-01-05T10:00:00Z\", \"deliverables\": [{\"kind\": \"git_commit\", \"reference\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"label\": null}, {\"kind\": \"git_commit\", \"reference\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\", \"label\": null}, {\"kind\": \"result\", \"reference\": null, \"label\": null}]}, {\"id\": \"t-2\", \"title\": \"Trim the wick\", \"submittedBy\": \"codex\", \"waitingSeconds\": 60, \"enteredReviewAt\": \"2026-01-05T10:00:00Z\", \"deliverables\": [{\"kind\": \"result\", \"reference\": null, \"label\": null}]}], \"front\": [], \"frontTotal\": 0, \"waiting\": {\"questions\": []}}"},
+      {"run": ["tm", "--json", "resources"], "gives": "{\"resources\": []}"},
+      {"run": ["tm", "--json", "list", "--status", "inReview"], "gives": "{\"tasks\": [{\"id\": \"t-1\", \"alias\": \"lamp\"}, {\"id\": \"t-2\", \"alias\": \"wick\"}]}"},
+      {"run": ["tm", "--json", "deliverables", "t-1"], "gives": "{\"deliverables\": [{\"kind\": \"result\", \"content\": \"The lamp has a new wick.\"}]}"},
+      {"run": ["tm", "--json", "task", "admission", "t-1"], "gives": "{\"mayAccept\": true}"},
+      {"ui": "confirm", "gives": true},
+      {"run": ["tm", "--json", "task", "verify", "t-1", "--unrev=-1"], "gives": "{}"}
+    ],
+    "steps": [
+      {"shown": {"pane": "p1", "cwd": "/work/alpha", "session": "s1"}},
+      {"press": "tasks", "part": "chosen", "value": "review pr t-1"},
+      {"press": "accept t-1", "want": [{"ui": "confirm", "ask": {"title": "Accept with no file listed?"}}, {"run": ["tm", "--json", "task", "verify", "t-1", "--unrev=-1"]}]}
+    ],
+    "storage": {"looked": {"t-1": {"project": "pr", "of": "cccccccccccc", "seen": 5, "files": 5, "missing": 0}}}
+  },
+  {
+    "name": "Commits are looked for where panes are open before where they were",
+    "answers": [
+      {"call": "pane.list", "gives": {"panes": [{"id": "p1", "cwd": "/work/alpha", "session": "s1", "state": "running"}, {"id": "p2", "cwd": "/work/other", "session": "s1", "state": "running"}]}},
+      {"call": "agents.list", "gives": {"panes": []}},
+      {"run": ["tm", "--json", "project", "get"], "cwd": "/work/alpha", "gives": "{\"id\": \"pr\", \"name\": \"alpha\"}"},
+      {"run": ["tm", "--json", "project", "get"], "cwd": "/work/other", "gives": {"code": 2, "err": "{\"error\": {\"code\": \"INVALID_FIELD\", \"message\": \"no project\"}}"}},
+      {"run": ["tm", "--json", "status"], "gives": "{\"claims\": [], \"reviews\": [{\"id\": \"t-1\", \"title\": \"Mend the lamp\", \"submittedBy\": \"codex\", \"waitingSeconds\": 7200, \"enteredReviewAt\": \"2026-01-05T10:00:00Z\", \"deliverables\": [{\"kind\": \"git_commit\", \"reference\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"label\": null}, {\"kind\": \"git_commit\", \"reference\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\", \"label\": null}, {\"kind\": \"result\", \"reference\": null, \"label\": null}]}, {\"id\": \"t-2\", \"title\": \"Trim the wick\", \"submittedBy\": \"codex\", \"waitingSeconds\": 60, \"enteredReviewAt\": \"2026-01-05T10:00:00Z\", \"deliverables\": [{\"kind\": \"result\", \"reference\": null, \"label\": null}]}], \"front\": [], \"frontTotal\": 0, \"waiting\": {\"questions\": []}}"},
+      {"run": ["tm", "--json", "resources"], "gives": "{\"resources\": []}"},
+      {"run": ["tm", "--json", "list", "--status", "inReview"], "gives": "{\"tasks\": [{\"id\": \"t-1\", \"alias\": \"lamp\"}, {\"id\": \"t-2\", \"alias\": \"wick\"}]}"},
+      {"run": ["tm", "--json", "deliverables", "t-1"], "gives": "{\"deliverables\": [{\"kind\": \"result\", \"content\": \"The lamp has a new wick.\"}]}"},
+      {"run": ["tm", "--json", "task", "admission", "t-1"], "gives": "{\"mayAccept\": true}"},
+      {"ui": "confirm", "gives": true},
+      {"run": ["tm", "--json", "task", "verify", "t-1", "--unrev=0"], "gives": "{}"}
+    ],
+    "steps": [
+      {"shown": {"pane": "p1", "cwd": "/work/alpha", "session": "s1"}},
+      {"wait": 1, "want": [{"ui": "panel", "view": {"nodes": {"work t-1": {"folders": ["/work/alpha", "/work/other", "/a/00", "/a/01", "/a/02", "/a/03", "/a/04", "/a/05", "/a/06", "/a/07", "/a/08", "/a/09", "/a/10", "/a/11", "/a/12", "/a/13", "/a/14", "/a/15", "/a/16", "/a/17", "/a/18", "/a/19", "/a/20", "/a/21", "/a/22", "/a/23", "/a/24", "/a/25", "/a/26", "/a/27", "/a/28", "/a/29"]}}}}]}
+    ],
+    "storage": {"folders": {"/a/00": {"at": 9000000000.0}, "/a/01": {"at": 9000000000.0}, "/a/02": {"at": 9000000000.0}, "/a/03": {"at": 9000000000.0}, "/a/04": {"at": 9000000000.0}, "/a/05": {"at": 9000000000.0}, "/a/06": {"at": 9000000000.0}, "/a/07": {"at": 9000000000.0}, "/a/08": {"at": 9000000000.0}, "/a/09": {"at": 9000000000.0}, "/a/10": {"at": 9000000000.0}, "/a/11": {"at": 9000000000.0}, "/a/12": {"at": 9000000000.0}, "/a/13": {"at": 9000000000.0}, "/a/14": {"at": 9000000000.0}, "/a/15": {"at": 9000000000.0}, "/a/16": {"at": 9000000000.0}, "/a/17": {"at": 9000000000.0}, "/a/18": {"at": 9000000000.0}, "/a/19": {"at": 9000000000.0}, "/a/20": {"at": 9000000000.0}, "/a/21": {"at": 9000000000.0}, "/a/22": {"at": 9000000000.0}, "/a/23": {"at": 9000000000.0}, "/a/24": {"at": 9000000000.0}, "/a/25": {"at": 9000000000.0}, "/a/26": {"at": 9000000000.0}, "/a/27": {"at": 9000000000.0}, "/a/28": {"at": 9000000000.0}, "/a/29": {"at": 9000000000.0}, "/a/30": {"at": 9000000000.0}, "/a/31": {"at": 9000000000.0}, "/a/32": {"at": 9000000000.0}, "/a/33": {"at": 9000000000.0}, "/a/34": {"at": 9000000000.0}, "/a/35": {"at": 9000000000.0}, "/a/36": {"at": 9000000000.0}, "/a/37": {"at": 9000000000.0}, "/a/38": {"at": 9000000000.0}, "/a/39": {"at": 9000000000.0}}}
   }
 ]

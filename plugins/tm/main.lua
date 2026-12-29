@@ -19,7 +19,7 @@ local ALIASES = 500
 local HANDED = 64 -- reviews whose words are kept
 local WORDS_OF = 4000 -- characters of what was handed over
 local CHOICES = 100 -- of one pick, so that it is never too large to show
-local REPOSITORIES = 16 -- where the commits of a review are looked for
+local REPOSITORIES = 32 -- where the commits of a review are looked for
 
 -- by its id: {id, name, dir, status, resources, claims, at}
 local projects = {}
@@ -31,7 +31,7 @@ local stood -- the row of it the person stands on
 local to -- the row they are led to, until the list is there
 local noticed -- the row the last notice was of
 -- by the task of a review, what is not in `tm status`: {of, project, text,
--- why, may, asked, seen, files, doing}
+-- why, may, asked, doing}
 local handed = {}
 local drafts = {} -- an answer that tm did not take, by its question
 local act = {} -- what a press in the panel does
@@ -332,16 +332,22 @@ end
 -- panes have been in
 local function folders_of(p)
   local all = {}
-  for folder, k in pairs(store.get("folders") or {}) do
-    all[k.dir or folder] = true
+  local known_dirs = store.get("folders") or {}
+  for folder, k in pairs(known_dirs) do all[k.dir or folder] = 2 end
+  -- those that are open now before those that were
+  for _, pane in pairs(panes) do
+    local folder = pane.folder or ""
+    all[(known_dirs[folder] or {}).dir or folder] = 1
   end
-  for _, pane in pairs(panes) do all[pane.folder or ""] = true end
   all[p.dir] = nil
   local found = {}
   for dir in pairs(all) do
     if dir:find("^/") or dir:find("^%a:[/\\]") then found[#found + 1] = dir end
   end
-  table.sort(found)
+  table.sort(found, function(a, b)
+    if all[a] ~= all[b] then return all[a] < all[b] end
+    return a < b
+  end)
   table.insert(found, 1, p.dir)
   return {table.unpack(found, 1, REPOSITORIES)}
 end
@@ -366,7 +372,7 @@ ui.panel(function()
   table.sort(failed, function(a, b) return a.name < b.name end)
   return view.panel{projects = listed(), names = store.get("names") or {},
     where = where, failed = failed, broken = broken, at = stood, to = to,
-    about = handed, drafts = drafts, folders = folders_of, read = had,
+    about = handed, looked = store.get("looked") or {}, drafts = drafts, folders = folders_of, read = had,
     act = act}
 end)
 
@@ -599,12 +605,13 @@ host.on("action.go", function(at)
   if id then ui.show{pane = found[id]} end
 end)
 
--- how each agent takes its first words and goes on asking
+-- how each agent takes its first words and goes on asking; after a `--` a word
+-- that begins with a dash is no flag
 local WORDS = {agy = {"-i"}, opencode = {"--prompt"}}
 
 local function form(p, name, title)
   local agent = host.settings.get("agent")
-  local words = {table.unpack(WORDS[agent] or {})}
+  local words = {table.unpack(WORDS[agent] or {"--"})}
   words[#words + 1] = {field = "words"}
   -- a function, as a `%` in the name would mean something in a text
   local take = host.settings.get("words"):gsub("{task}", function()
@@ -699,11 +706,22 @@ function act.start(p, task)
 end
 function act.lead(row) return function() lead(row) end end
 
-function act.seen(task)
-  return function(seen, files)
-    local got = handed[task]
-    if not got then return end
-    got.seen, got.files = seen, files
+-- kept in the store: the app tells it once, and a plugin started anew would
+-- not know what the person had read
+function act.seen(p, r)
+  return function(seen, files, missing)
+    local looked, waits = store.get("looked") or {}, {}
+    for _, x in ipairs(p.status and p.status.reviews or {}) do
+      waits[x.id] = true
+    end
+    for task, x in pairs(looked) do
+      if p.status and x.project == p.id and not waits[task] then
+        looked[task] = nil
+      end
+    end
+    looked[r.id] = {project = p.id, of = view.key(r), seen = seen, files = files,
+      missing = missing}
+    store.set("looked", looked)
     ui.redraw()
   end
 end
@@ -756,18 +774,26 @@ end
 
 function act.accept(p, r)
   return function(_, who)
-    local got = handed[r.id] or {}
-    local left = got.files and got.files - got.seen
     local commits = #view.commits(r) > 0
-    if commits and left ~= 0 and not ui.confirm{
-      title = not left and "Accept with no file listed?"
-        or "Accept with " .. left .. " of " .. got.files
-          .. " files not looked at?",
-      body = r.title, yes = "Accept", no = "Not yet",
-    } then
+    local got = view.looked(store.get("looked") or {}, r)
+    local left = got and got.files - got.seen
+    local title
+    if not got then
+      title = "Accept with no file listed?"
+    elseif left > 0 then
+      title = "Accept with " .. left .. " of " .. got.files
+        .. " files not looked at?"
+    elseif got.hidden > 0 then
+      title = "Accept with " .. got.hidden .. " of " .. #view.commits(r)
+        .. " commits not listed?"
+    end
+    if commits and title and not ui.confirm{title = title, body = r.title,
+        yes = "Accept", no = "Not yet"} then
       return
     end
-    judge(p, r, "Accepting…", who, "--unrev=" .. (commits and left or -1))
+    -- with a commit that is not listed nobody knows how many files are left
+    local whole = commits and got and got.hidden == 0
+    judge(p, r, "Accepting…", who, "--unrev=" .. (whole and left or -1))
   end
 end
 

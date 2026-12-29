@@ -69,6 +69,23 @@ function view.commits(review)
   return found
 end
 
+-- which commits a review has, in short: with others it is to be read anew
+function view.key(review)
+  local key = {}
+  for i, hash in ipairs(view.commits(review)) do key[i] = hash:sub(1, 12) end
+  return table.concat(key, " ")
+end
+
+-- what the person had open of the files of a review, by what is kept in
+-- `looked`: {seen, files, hidden}, `hidden` its commits whose files are not
+-- listed. Nil where nothing is known of these commits
+function view.looked(looked, review)
+  local got = looked[review.id]
+  if not got or got.of ~= view.key(review) then return nil end
+  return {seen = got.seen, files = got.files, hidden = (got.missing or 0)
+    + math.max(0, #view.commits(review) - COMMITS)}
+end
+
 -- what waits for the person, with what waits longest first
 function view.waiting(projects)
   local found = {}
@@ -153,7 +170,8 @@ end
 -- `failed` the projects tm did not answer for, `broken` why tm cannot be run
 -- at all, `at` the row the person stands on and `to` the one they are led to,
 -- `about` what is known of a review beside what `tm status` says, by its task:
--- {text, why, may, seen, files, doing}, `drafts` an answer tm did not take, by
+-- {text, why, may, doing}, `looked` what they had open of its files, as
+-- view.looked reads it, `drafts` an answer tm did not take, by
 -- its question, `folders` where the commits of a project may be, `read`
 -- whether tm was read at all yet, and `act` what a press does.
 
@@ -325,13 +343,17 @@ local function verdict(s, of, got)
       ui.row{ui.button{"Open tm", id = "tm", primary = true,
         on = s.act.open(p)}}}
   end
-  local some = (got.seen or 0) > 0
+  local looked = view.looked(s.looked, r)
+  local some = looked and looked.seen > 0
   local accept = ui.button{"Accept", id = "accept " .. of.task, person = true,
-    primary = some or #of.commits == 0, on = s.act.accept(p, r)}
+    primary = some or #of.commits == 0 or nil, on = s.act.accept(p, r)}
   if some then
     return ui.foot{
-      ui.text{got.seen .. " of " .. many(got.files, "file", "files")
-        .. " looked at", id = "seen", quiet = true},
+      ui.text{said(looked.seen .. " of "
+        .. many(looked.files, "file", "files") .. " looked at",
+        looked.hidden > 0
+          and many(looked.hidden, "commit", "commits") .. " not listed"),
+        id = "seen", quiet = true},
       ui.row{accept, back}}
   end
   if #of.commits == 0 then return ui.foot{ui.row{accept, back}} end
@@ -352,18 +374,20 @@ local function beside(s, of)
 
   if of.review then
     local got = s.about[of.task] or {}
+    local looked = view.looked(s.looked, of.review)
     local text = got.why and "What was done could not be read: "
         .. plain(got.why)
       or not got.text and "Reading what was done…"
       or got.text ~= "" and got.text
       or "Nothing was written of what was done."
     -- once the files are read, they are what is looked at
-    add(ui.section{"What was done", id = "done", folded = (got.seen or 0) > 0,
+    add(ui.section{"What was done", id = "done", 
+      folded = looked and looked.seen > 0 or nil,
       ui.text{text, id = "done-text"}})
     if #of.commits > 0 then
       add(ui.changes{id = "work " .. of.task, folders = s.folders(of.of),
         commits = {table.unpack(of.commits, 1, COMMITS)},
-        seen = s.act.seen(of.task)})
+        seen = s.act.seen(of.of, of.review)})
       if #of.commits > COMMITS then
         add(ui.text{#of.commits - COMMITS .. " more commits are not listed: "
           .. "see them in tm.", id = "most"})

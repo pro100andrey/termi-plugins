@@ -1,7 +1,7 @@
 {
   "id": "tm",
   "name": "tm",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "api": 1,
   "about": "Tasks of the tracker tm beside the panes",
   "license": "MIT",
