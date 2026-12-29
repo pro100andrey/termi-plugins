@@ -23,7 +23,7 @@ view.cut = cut
 -- has its share; the rest is said by number
 local ROWS, BYTES = 1500, 160 * 1024
 local TEXT, TITLE = 100, 160
--- the commits of one review that are listed
+-- the commits of one review that are read together
 local COMMITS = 50
 
 function view.age(seconds)
@@ -53,16 +53,16 @@ function view.name(names, task, title)
   return alias and alias ~= "" and alias or title
 end
 
--- the commits that a review was handed over with: {hash, label}
+-- the commits that a review was handed over with
 function view.commits(review)
   local found, named = {}, {}
   for _, d in ipairs(review.deliverables or {}) do
     if d.kind == "git_commit" or d.kind == "commit" then
       local hash = (d.reference or ""):match("^%x+")
+      hash = hash and hash:lower()
       if hash and #hash >= 7 and #hash <= 64 and not named[hash] then
         named[hash] = true
-        local label = type(d.label) == "string" and d.label ~= "" and d.label
-        found[#found + 1] = {hash = hash:lower(), label = label or nil}
+        found[#found + 1] = hash
       end
     end
   end
@@ -151,9 +151,16 @@ end
 
 -- What the panel is made of: `projects`, `names` and `where` as above,
 -- `failed` the projects tm did not answer for, `broken` why tm cannot be run
--- at all, `at` the row the person stands on, `handed` what a review was handed
--- over with, by its task: {text} or {why}, `read` whether tm was read at all
--- yet, and `act` what a press does.
+-- at all, `at` the row the person stands on and `to` the one they are led to,
+-- `about` what is known of a review beside what `tm status` says, by its task:
+-- {text, why, may, seen, files, doing}, `drafts` an answer tm did not take, by
+-- its question, `folders` where the commits of a project may be, `read`
+-- whether tm was read at all yet, and `act` what a press does.
+
+-- the row of what waits
+function view.row(w)
+  return id(w.kind, w.project, w.task, w.question)
+end
 
 -- the groups of rows, and by the id of a row what is said beside it
 local function listed(s)
@@ -171,64 +178,56 @@ local function listed(s)
     return name ~= "" and name or nil
   end
   local function project(p) return several and p.name or nil end
-  local function open(p)
-    return {title = "Open tm", on = s.act.open(p)}
-  end
 
   local rows = {}
   for i, p in ipairs(s.failed) do
     local row = {id = id("problem", p, "-"), mark = "bad",
-      title = p.name .. ": not read", detail = cut(p.problem, TEXT),
-      action = "open"}
+      title = p.name .. ": not read", detail = cut(p.problem, TEXT)}
     rows[i] = row
-    about[row.id] = {title = row.title, facts = {}, text = p.problem,
-      buttons = {open(p)}}
+    about[row.id] = {title = row.title, of = p, text = p.problem}
   end
   group("problems", "Not read", rows)
 
-  local asks, reviews = {}, {}
+  local asks, reviews, order = {}, {}, {}
   for _, w in ipairs(view.waiting(s.projects)) do
     local p = w.project
-    local row = {id = id(w.kind, p, w.task, w.question), value = view.age(w.age)}
-    local of = {project = p.name, alias = alias(w.task), buttons = {open(p)}}
+    local row = {id = view.row(w), value = view.age(w.age),
+      title = cut(w.title, TITLE)}
+    local of = {title = w.title, of = p, task = w.task}
     about[row.id] = of
     if w.kind == "review" then
       local r = w.review
-      local n = #view.commits(r)
-      row.title = cut(w.title, TITLE)
+      of.review, of.commits = r, view.commits(r)
+      local n = #of.commits
       row.detail = cut(said(r.submittedBy,
         n == 0 and "no commit" or many(n, "commit", "commits"),
         alias(w.task)), TEXT)
-      row.action = "look"
-      reviews[p.id] = reviews[p.id] or {}
-      table.insert(reviews[p.id], row)
-      of.title, of.review, of.task, of.of = w.title, r, w.task, p
-      of.facts = {{"Handed over", said(r.submittedBy and "by "
-        .. r.submittedBy, ago(w.age))}}
-      if (r.priorComments or 0) > 0 then
-        of.facts[2] = {"Sent back before", many(r.priorComments,
-          "comment", "comments")}
+      -- what waits longest is first, and its project with it
+      if not reviews[p.id] then
+        reviews[p.id] = {}
+        order[#order + 1] = p
       end
+      table.insert(reviews[p.id], row)
+      of.said = said(p.name, alias(w.task), "handed over "
+        .. (r.submittedBy and "by " .. r.submittedBy .. " " or "")
+        .. ago(w.age), (r.priorComments or 0) > 0 and "sent back before")
     else
       local asked = w.kind == "question"
       row.mark = "waits"
-      row.title = cut(asked and w.text or w.title, TITLE)
+      if asked then row.title = cut(w.text or w.title, TITLE) end
       row.detail = cut(said(asked and "asks" or "its claim ran out",
         project(p), alias(w.task)), TEXT)
-      row.action = "open"
       asks[#asks + 1] = row
-      of.title = asked and w.text or w.title
-      of.facts = asked
-        and {{"Asked", ago(w.age)}, {"Task", w.title}}
-        or {{"Claim", "ran out, silent for " .. view.age(w.age)}}
-      of.text = asked and "The answer is given in tm."
-        or "The task is free again for who takes it."
+      of.said = said(p.name, alias(w.task), asked and "asked " .. ago(w.age)
+        or "silent for " .. view.age(w.age))
+      of.text = asked and w.text
+        or "Its claim ran out: the task is free again for who takes it."
+      of.question = asked and w.question or nil
     end
   end
   group("needs", "Needs you", asks)
-  for _, p in ipairs(s.projects) do
-    group("look " .. p.id, several and p.name or "To look at",
-      reviews[p.id] or {})
+  for _, p in ipairs(order) do
+    group("look " .. p.id, several and p.name or "To look at", reviews[p.id])
   end
 
   rows = {}
@@ -243,17 +242,14 @@ local function listed(s)
           detail = cut(said(project(p), c.subagent or c.executor,
             alias(c.task), not at and "in no pane here"), TEXT),
           value = view.age(c.silentSeconds),
-          action = at and "go" or "open",
         }
         rows[#rows + 1] = row
-        about[row.id] = {title = c.title, project = p.name,
-          alias = alias(c.task),
-          facts = {{"Held", said(c.executor and "by " .. c.executor,
-              c.subagent)},
-            {"Last heard", ago(c.silentSeconds)},
-            {"Pane", at and "in this termi" or "none here"}},
-          buttons = {at and {title = "Go to its pane",
-            on = s.act.pane(at.pane)} or open(p), at and open(p)}}
+        about[row.id] = {title = c.title, of = p,
+          said = said(p.name, alias(c.task),
+            c.executor and "held by " .. c.executor, c.subagent,
+            "last heard " .. ago(c.silentSeconds)),
+          text = not at and "Its agent is in no pane of this termi." or nil,
+          button = at and {title = "Go to its pane", on = s.act.pane(at.pane)}}
       end
     end
   end
@@ -264,13 +260,11 @@ local function listed(s)
     for i, t in ipairs(p.status.front or {}) do
       if i > READY then break end
       local row = {id = id("ready", p, t.id), icon = "plus",
-        title = cut(t.title, TITLE), detail = t.alias or nil,
-        action = "start"}
+        title = cut(t.title, TITLE), detail = t.alias or nil}
       rows[i] = row
-      about[row.id] = {title = t.title, project = p.name, alias = t.alias,
-        facts = {{"Waits for", "somebody to take it"}},
-        buttons = {{title = "Start an agent", on = s.act.start(p, t.id)},
-          open(p)}}
+      about[row.id] = {title = t.title, of = p,
+        said = said(p.name, t.alias, "ready to be taken"),
+        button = {title = "Start an agent", on = s.act.start(p, t.id)}}
     end
     group("ready " .. p.id, several and "Ready in " .. p.name or "Ready", rows,
       {count = p.status.frontTotal, folded = several})
@@ -281,18 +275,18 @@ local function listed(s)
     for i, r in ipairs(p.resources or {}) do
       local h = r.holder
       local held = h and (h.alias or h.title)
+      local at = h and s.where[h.session]
       local row = {
         -- two long names may be cut to one: the place tells them apart
         id = id("resource", p, h and h.task or "-", i, cut(r.resource, 30)),
         mark = h and "busy" or "quiet",
         title = r.resource,
         detail = cut(said(project(p), held or "free"), TEXT),
-        action = h and s.where[h.session] and "go" or nil,
       }
       rows[#rows + 1] = row
-      about[row.id] = {title = r.resource, project = p.name,
-        facts = {{"Held", held and "by " .. held or "by nobody"}},
-        buttons = {open(p)}}
+      about[row.id] = {title = r.resource, of = p,
+        said = said(p.name, held and "held by " .. held or "held by nobody"),
+        button = at and {title = "Go to its pane", on = s.act.pane(at.pane)}}
     end
   end
   group("once", "One at a time", rows, {folded = several})
@@ -301,55 +295,94 @@ local function listed(s)
   return groups, about
 end
 
+-- what a person may do with a review, at the foot of it
+local function verdict(s, of, got)
+  if got.doing then return ui.foot{ui.text{got.doing, id = "doing"}} end
+  local p, r = of.of, of.review
+  local may = got.may
+  local back = ui.button{"Send back…", id = "back " .. of.task,
+    person = true, on = s.act.back(p, r)}
+  if may and not may.mayAccept then
+    local after = may.acceptAfter
+    if type(after) == "table" and after.id then
+      local before = view.name(s.names, after.id, after.alias or "another task")
+      local w = {kind = "review", project = p, task = after.id}
+      local here = s.rows[view.row(w)]
+      local buttons = {back}
+      if here then
+        table.insert(buttons, 1, ui.button{"Go to " .. cut(before, 18),
+          id = "go", primary = true, on = s.act.lead(view.row(w))})
+      end
+      return ui.foot{
+        ui.text{"Can be accepted after " .. plain(before), id = "after"},
+        ui.row(buttons)}
+    end
+    return ui.foot{
+      ui.text{may.refusal == "HUMAN_ACCEPTS"
+        and "tm takes the verdict here only in tm itself."
+        or "tm does not let it be accepted here: "
+          .. plain(tostring(may.refusal)) .. ".", id = "after"},
+      ui.row{ui.button{"Open tm", id = "tm", primary = true,
+        on = s.act.open(p)}}}
+  end
+  local some = (got.seen or 0) > 0
+  local accept = ui.button{"Accept", id = "accept " .. of.task, person = true,
+    primary = some or #of.commits == 0, on = s.act.accept(p, r)}
+  if some then
+    return ui.foot{
+      ui.text{got.seen .. " of " .. many(got.files, "file", "files")
+        .. " looked at", id = "seen", quiet = true},
+      ui.row{accept, back}}
+  end
+  if #of.commits == 0 then return ui.foot{ui.row{accept, back}} end
+  return ui.foot{ui.row{ui.button{"Look at changes", id = "look",
+    primary = true, opens = "work " .. of.task}, accept, back}}
+end
+
 -- what is said of the row the person stands on
 local function beside(s, of)
-  local lines = {}
-  for i, f in ipairs(of.facts) do
-    lines[i] = f[1] .. ": **" .. plain(cut(f[2], 200)) .. "**"
-  end
   local parts = {
-    ui.text{"### " .. plain(cut(of.title, 400)) .. "\n\n"
-      .. plain(said(of.project, of.alias)), id = "about"},
+    ui.row{
+      ui.text{"### " .. plain(cut(of.title, 400)), id = "about"},
+      ui.button{"Open tm", id = "open", icon = "external", bare = true,
+        on = s.act.open(of.of)}},
+    of.said and ui.text{plain(of.said), id = "said", quiet = true} or nil,
   }
-  if #lines > 0 then
-    parts[#parts + 1] = ui.text{table.concat(lines, "  \n"), id = "facts"}
-  end
-
-  local buttons, commits = {}, of.review and view.commits(of.review) or {}
-  if #commits > 0 then
-    buttons[1] = ui.button{"Look at the changes", id = "changes",
-      primary = true, on = s.act.commit(of.of, commits[1])}
-  end
-  for _, b in ipairs(of.buttons) do
-    if b then
-      buttons[#buttons + 1] = ui.button{b.title, id = "do " .. b.title,
-        primary = #buttons == 0, on = b.on}
-    end
-  end
-  parts[#parts + 1] = ui.row(buttons)
+  local function add(part) parts[#parts + 1] = part end
 
   if of.review then
-    local got = s.handed[of.task]
-    local text = not got and "Reading what was done…"
-      or got.why and "What was done could not be read: " .. plain(got.why)
+    local got = s.about[of.task] or {}
+    local text = got.why and "What was done could not be read: "
+        .. plain(got.why)
+      or not got.text and "Reading what was done…"
       or got.text ~= "" and got.text
       or "Nothing was written of what was done."
-    parts[#parts + 1] = ui.section{"What was done", id = "done",
-      ui.text{text, id = "done-text"}}
-    if #commits > 0 then
-      local rows = {}
-      for i, c in ipairs(commits) do
-        if i > COMMITS then break end
-        rows[i] = {id = c.hash, icon = "commits", title = c.hash:sub(1, 8),
-          detail = c.label and cut(c.label, TEXT)
-            or #commits > 1 and "commit " .. i .. " of " .. #commits or nil,
-          on = s.act.commit(of.of, c)}
+    -- once the files are read, they are what is looked at
+    add(ui.section{"What was done", id = "done", folded = (got.seen or 0) > 0,
+      ui.text{text, id = "done-text"}})
+    if #of.commits > 0 then
+      add(ui.changes{id = "work " .. of.task, folders = s.folders(of.of),
+        commits = {table.unpack(of.commits, 1, COMMITS)},
+        seen = s.act.seen(of.task)})
+      if #of.commits > COMMITS then
+        add(ui.text{#of.commits - COMMITS .. " more commits are not listed: "
+          .. "see them in tm.", id = "most"})
       end
-      parts[#parts + 1] = ui.section{"Commits", id = "commits",
-        count = #commits, ui.list{id = "commit-rows", rows = rows}}
+    else
+      add(ui.text{"It was handed over with no commit.", id = "most"})
     end
-  elseif of.text then
-    parts[#parts + 1] = ui.text{plain(cut(of.text, 2000)), id = "more"}
+    add(verdict(s, of, got))
+    return parts
+  end
+
+  if of.text then add(ui.text{plain(cut(of.text, 4000)), id = "more"}) end
+  if of.question then
+    add(ui.field{"Your answer", id = "answer " .. of.question, lines = 4,
+      submit = "Answer", person = true, value = s.drafts[of.question],
+      on = s.act.answer(of.of, of.task, of.question)})
+  elseif of.button then
+    add(ui.row{ui.button{of.button.title, id = "do", primary = true,
+      on = of.button.on}})
   end
   return parts
 end
@@ -367,6 +400,7 @@ end
 
 function view.panel(s)
   local groups, about = listed(s)
+  s.rows = about
   local work, ready = 0, 0
   for _, p in ipairs(s.projects) do
     for _, c in ipairs(p.status.claims or {}) do
@@ -374,24 +408,19 @@ function view.panel(s)
     end
     ready = ready + (p.status.frontTotal or 0)
   end
-  local parts = {
-    head = {
-      title = #s.projects > 1 and many(#s.projects, "project", "projects")
-        or s.projects[1] and s.projects[1].name or "tm",
-      count = #view.waiting(s.projects),
-      left = work > 0 and work .. " at work" or nil,
-      right = ready > 0 and ready .. " ready" or nil,
-    },
-  }
+  local parts = {head = {count = #view.waiting(s.projects)}}
   if #groups == 0 then
     parts[1] = ui.text{nothing(s), id = "nothing"}
     return parts
   end
+  local note = said(work > 0 and work .. " at work",
+    ready > 0 and ready .. " ready")
   -- the first one until the list has said where the person stands, which it
   -- does also where that row has gone
   local of = s.at and about[s.at] or about[groups[1].rows[1].id]
-  parts[1] = ui.row{id = "all",
-    ui.list{id = "tasks", find = true, groups = groups, chosen = s.act.chosen},
+  parts[1] = ui.row{id = "all", apart = true, back = "tm",
+    ui.list{id = "tasks", find = true, groups = groups, chosen = s.act.chosen,
+      note = note ~= "" and note or nil, at = s.to},
     ui.column(of and beside(s, of) or {}),
   }
   return parts

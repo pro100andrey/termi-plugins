@@ -1,6 +1,7 @@
 -- Tasks of the tracker `tm` beside the panes: what waits for you, who is at
 -- work on what and in which pane, and agents started on what is ready. A
--- verdict on a review stays yours, in tm itself.
+-- verdict on a review and the answer to a question are yours: termi lets only
+-- the person press them, and tm has the last word on who may.
 --
 -- A reading of tm is a program started, about 0.3 s of a core, so there is one
 -- when the panel is shown, when an agent begins or ends its work, and once a
@@ -18,7 +19,7 @@ local ALIASES = 500
 local HANDED = 64 -- reviews whose words are kept
 local WORDS_OF = 4000 -- characters of what was handed over
 local CHOICES = 100 -- of one pick, so that it is never too large to show
-local REPOSITORIES = 16 -- asked for one commit
+local REPOSITORIES = 16 -- where the commits of a review are looked for
 
 -- by its id: {id, name, dir, status, resources, claims, at}
 local projects = {}
@@ -27,7 +28,12 @@ local where = {} -- by the session of its agent: {pane, state}
 local badged -- what stands on the panes; nil until this copy has said it
 local shown, first -- the panel, and the project it was opened in
 local stood -- the row of it the person stands on
-local handed = {} -- what a review was handed over with, by its task
+local to -- the row they are led to, until the list is there
+local noticed -- the row the last notice was of
+-- by the task of a review, what is not in `tm status`: {of, project, text,
+-- why, may, asked, seen, files, doing}
+local handed = {}
+local drafts = {} -- an answer that tm did not take, by its question
 local act = {} -- what a press in the panel does
 local had -- whether tm was read once
 local busy, again, later, timer
@@ -193,6 +199,7 @@ local function tell(p)
   end
   seen[p.id] = now
   store.set("seen", seen)
+  if #new > 0 then noticed = view.row(new[1]) end
   if #new == 1 then
     local w = new[1]
     ui.notice{
@@ -228,6 +235,18 @@ local function read(p)
     return false, why
   end
   p.status, p.problem = status, nil
+  -- whether one may be accepted hangs on the others
+  local waits = {}
+  for i, r in ipairs(status.reviews or {}) do
+    waits[i] = r.id .. (r.enteredReviewAt or "")
+  end
+  waits = table.concat(waits, " ")
+  if waits ~= p.waits then
+    p.waits = waits
+    for _, got in pairs(handed) do
+      if got.project == p.id then got.asked = nil end
+    end
+  end
   local claims = claims_of(status)
   -- a resource is taken and given back with a claim
   if claims ~= p.claims then
@@ -254,7 +273,8 @@ local function listed()
 end
 
 -- what a review was handed over with is asked for when the person stands on
--- it, once for each time it was handed over
+-- it, once for each time it was handed over, and whether it may be accepted
+-- once for each change of what waits
 local function review_of(row)
   local kind, id, task = view.of(row)
   local p = kind == "review" and projects[id]
@@ -263,25 +283,40 @@ local function review_of(row)
   end
 end
 
+local function words_of(p, r, got)
+  local said, why = tm(p.dir, "deliverables", r.id)
+  if not said then
+    -- asked again the next time the person comes to it
+    got.why, got.of = why, false
+    return
+  end
+  local words = {}
+  for _, d in ipairs(said.deliverables or {}) do
+    if type(d.content) == "string" and d.content ~= "" then
+      words[#words + 1] = d.content
+    end
+  end
+  got.text = view.cut(table.concat(words, "\n\n"), WORDS_OF)
+end
+
 local function hand(row)
   local p, r = review_of(row)
   if not p then return end
   local got = handed[r.id]
-  if got and got.of == r.enteredReviewAt then return end
-  got = {of = r.enteredReviewAt, at = host.time()}
-  handed[r.id] = got
-  local said, why = tm(p.dir, "deliverables", r.id)
-  if said then
-    local words = {}
-    for _, d in ipairs(said.deliverables or {}) do
-      if type(d.content) == "string" and d.content ~= "" then
-        words[#words + 1] = d.content
-      end
+  if not got or got.of ~= r.enteredReviewAt then
+    got = {of = r.enteredReviewAt, at = host.time(), project = p.id}
+    handed[r.id] = got
+    words_of(p, r, got)
+    if stood == row then ui.redraw() end
+  end
+  if not got.asked then
+    got.asked = true
+    -- nil from a tm that has no word for it: then the press says it
+    local may = tm(p.dir, "task", "admission", r.id)
+    if may or got.may then
+      got.may = may
+      if stood == row then ui.redraw() end
     end
-    got.text = view.cut(table.concat(words, "\n\n"), WORDS_OF)
-  else
-    -- asked again the next time the person comes to it
-    got.why, got.of = why, false
   end
   local n, oldest = 0, nil
   for task, h in pairs(handed) do
@@ -291,13 +326,36 @@ local function hand(row)
     end
   end
   if n > HANDED then handed[oldest] = nil end
-  if stood == row then ui.redraw() end
+end
+
+-- where a commit of `p` may be: its own repository, then the others that the
+-- panes have been in
+local function folders_of(p)
+  local all = {}
+  for folder, k in pairs(store.get("folders") or {}) do
+    all[k.dir or folder] = true
+  end
+  for _, pane in pairs(panes) do all[pane.folder or ""] = true end
+  all[p.dir] = nil
+  local found = {}
+  for dir in pairs(all) do
+    if dir:find("^/") or dir:find("^%a:[/\\]") then found[#found + 1] = dir end
+  end
+  table.sort(found)
+  table.insert(found, 1, p.dir)
+  return {table.unpack(found, 1, REPOSITORIES)}
 end
 
 function act.chosen(row)
-  stood = row
+  stood, to = row, nil
   ui.redraw()
   hand(row)
+end
+
+-- has the person stand on a row: the list says so with `chosen`
+local function lead(row)
+  stood, to = row, row
+  ui.redraw()
 end
 
 ui.panel(function()
@@ -306,13 +364,10 @@ ui.panel(function()
     if p.problem then failed[#failed + 1] = p end
   end
   table.sort(failed, function(a, b) return a.name < b.name end)
-  local words = {}
-  for task, got in pairs(handed) do
-    if got.text or got.why then words[task] = got end
-  end
   return view.panel{projects = listed(), names = store.get("names") or {},
-    where = where, failed = failed, broken = broken, at = stood,
-    handed = words, read = had, act = act}
+    where = where, failed = failed, broken = broken, at = stood, to = to,
+    about = handed, drafts = drafts, folders = folders_of, read = had,
+    act = act}
 end)
 
 local function publish()
@@ -456,19 +511,6 @@ local function choose(at)
   return id and known(id)
 end
 
--- what an action is of: the project and the task of its row, else the
--- project of its pane or the one the person names
-local function target(at)
-  local kind, id, task
-  if at.row then kind, id, task = view.of(at.row) end
-  if not id then return choose(at) end
-  local p = known(id)
-  if not p then
-    fail("this project is in no pane any more: open a pane in its folder")
-  end
-  return p, task, kind
-end
-
 -- what a press is of is read anew: it may have changed since the last reading
 local function read_now(p)
   local ok, why = read(p)
@@ -500,157 +542,46 @@ local function open(p, at)
   ui.show{pane = pane}
 end
 
--- where a commit of `p` may be: the repository its label names, that of the
--- project, then the others that the panes have been in
-local function repositories(p, label)
-  local named = label and label:match("[Rr]epository%s+([%w%._%-]+)")
-  named = named and named:gsub("%.+$", "")
-  look()
-  local folders = {}
-  for folder, k in pairs(store.get("folders") or {}) do
-    folders[k.dir or folder] = k.name or ""
-  end
-  for _, pane in pairs(panes) do
-    local folder = pane.folder
-    if folder and folder ~= "" then
-      folders[folder] = folders[folder] or ""
-    end
-  end
-  local sorted = {}
-  for dir in pairs(folders) do sorted[#sorted + 1] = dir end
-  table.sort(sorted)
-
-  local found, taken = {}, {}
-  local function add(dir)
-    if not taken[dir] and #found < REPOSITORIES then
-      taken[dir] = true
-      found[#found + 1] = dir
-    end
-  end
-  for _, dir in ipairs(sorted) do
-    if folders[dir] == named or dir:match("[^/]*$") == named then add(dir) end
-  end
-  add(p.dir)
-  for _, dir in ipairs(sorted) do add(dir) end
-  return found
-end
-
-local function show(p, commit, at)
-  for _, dir in ipairs(repositories(p, commit.label)) do
-    if ui.diff{commit = commit.hash, cwd = dir} then return end
-  end
-  local of = commit.label and " (" .. view.cut(commit.label, 100) .. ")" or ""
-  if ui.confirm{
-    title = "Commit " .. commit.hash:sub(1, 8) .. " cannot be shown",
-    body = "No repository the plugin knows has it" .. of .. ", or this "
-      .. "window is of another machine, whose commits termi does not show. "
-      .. "Open a pane in its repository and look again, or read it in tm.",
-    yes = "Open tm", no = "Close",
-  } then
-    open(p, at)
-  end
-end
-
-local function review(p, r, at)
-  local commits = view.commits(r)
-  if #commits == 0 then
-    if ui.confirm{
-      title = "No commit to show",
-      body = view.cut(name_of(r.id, r.title), 80) .. " was handed over with "
-        .. "no commit. Read what was handed over in tm.",
-      yes = "Open tm", no = "Close",
-    } then
-      open(p, at)
-    end
-    return
-  end
-  local chosen = commits[1]
-  if #commits > 1 then
-    local rows = {}
-    for i, c in ipairs(commits) do
-      rows[i] = {id = c.hash, title = c.hash:sub(1, 8),
-        detail = c.label or "commit " .. i .. " of " .. #commits}
-    end
-    rows[#rows + 1] = {id = "tm", title = "Open tm"}
-    local picked = ui.pick{title = r.title, rows = rows}
-    if not picked then return end
-    if picked == "tm" then return open(p, at) end
-    for _, c in ipairs(commits) do
-      if c.hash == picked then chosen = c end
-    end
-  end
-  show(p, chosen, at)
-end
-
--- with no row it is of the pane's badge, else of its folder
+-- of the pane's badge, else of its folder
 host.on("action.open", function(at)
-  local owner = not at.row and at.pane and (store.get("owners") or {})[at.pane]
-  local p = owner and known(owner) or target(at)
+  local owner = at.pane and (store.get("owners") or {})[at.pane]
+  local p = owner and known(owner) or choose(at)
   if p then open(p, at) end
 end)
 
--- the review of `task` as it stands now
-local function still(p, task)
-  for _, r in ipairs(read_now(p).reviews or {}) do
-    if r.id == task then return r end
+-- the panel over the panes, at what the last notice was of, else at what waits
+-- longest
+host.on("action.look", function()
+  local waits = view.waiting(all_listed())
+  if #waits == 0 then fail(trouble() or "nothing waits for you") end
+  local row = view.row(waits[1])
+  for _, w in ipairs(waits) do
+    if view.row(w) == noticed then row = noticed end
   end
-  soon(1, 0)
-  fail(view.cut(name_of(task, "this task"), 80)
-    .. " waits for you no more: it was accepted or sent back meanwhile")
-end
-
--- with no row it is of all the projects: a notice names none
-host.on("action.look", function(at)
-  local chosen
-  if at.row then
-    local p, task = target(at)
-    chosen = {kind = "review", project = p, task = task}
-  else
-    local waits = view.waiting(all_listed())
-    if #waits == 0 then fail(trouble() or "nothing waits for you") end
-    -- more than one is a list to read, with the room for it
-    if #waits > 1 then
-      ui.show{panel = "spread"}
-      return
-    end
-    chosen = waits[1]
-  end
-  if chosen.kind == "review" then
-    review(chosen.project, still(chosen.project, chosen.task), at)
-  else
-    open(chosen.project, at)
-  end
+  noticed = nil
+  lead(row)
+  ui.show{panel = "spread"}
 end)
 
--- of a row its task; with none every agent that is in a pane, those of the
--- pane's project first
+-- every agent that is in a pane, those of the pane's project first
 host.on("action.go", function(at)
-  local among, task = {}, nil
-  if at.row then
-    local p, of = target(at)
-    read_now(p)
-    among, task = {p}, of
-  else
-    local mine = here(at)
-    if broken then fail(broken) end
-    for _, p in ipairs(all_listed()) do
-      if mine and p.id == mine.id then
-        table.insert(among, 1, p)
-      else
-        among[#among + 1] = p
-      end
-    end
-    if #among == 0 then
-      fail(trouble() or "no pane is in a project of tm")
+  local among = {}
+  local mine = here(at)
+  if broken then fail(broken) end
+  for _, p in ipairs(all_listed()) do
+    if mine and p.id == mine.id then
+      table.insert(among, 1, p)
+    else
+      among[#among + 1] = p
     end
   end
+  if #among == 0 then fail(trouble() or "no pane is in a project of tm") end
   look()
   local rows, found = {}, {}
   for _, p in ipairs(among) do
     for _, c in ipairs(p.status.claims or {}) do
       local pane = where[c.session]
-      if pane and (not task or task == c.task) and not found[c.task]
-          and #rows < CHOICES then
+      if pane and not found[c.task] and #rows < CHOICES then
         found[c.task] = pane.pane
         rows[#rows + 1] = {id = c.task, title = name_of(c.task, c.title),
           detail = view.cut(
@@ -658,14 +589,7 @@ host.on("action.go", function(at)
       end
     end
   end
-  if #rows == 0 then
-    if task then
-      fail("no pane here has the agent that holds "
-        .. view.cut(name_of(task, "this task"), 80)
-        .. ": it works outside termi, or its pane was closed. Open tm to see")
-    end
-    fail("no agent in a pane here holds a task")
-  end
+  if #rows == 0 then fail("no agent in a pane here holds a task") end
   local id = rows[1].id
   if #rows > 1 then
     local title = #among > 1 and "Agents at work"
@@ -762,17 +686,122 @@ local function start(p, task, at)
 end
 
 host.on("action.start", function(at)
-  local p, task, kind = target(at)
-  if p then start(p, kind == "ready" and task or nil, at) end
+  local p = choose(at)
+  if p then start(p, nil, at) end
 end)
 
 -- ------------------------------------------------- the presses beside it --
 
 function act.open(p) return function(_, who) open(p, who) end end
 function act.pane(pane) return function() ui.show{pane = pane} end end
-function act.commit(p, commit)
-  return function(_, who) show(p, commit, who) end
-end
 function act.start(p, task)
   return function(_, who) start(p, task, who) end
+end
+function act.lead(row) return function() lead(row) end end
+
+function act.seen(task)
+  return function(seen, files)
+    local got = handed[task]
+    if not got then return end
+    got.seen, got.files = seen, files
+    ui.redraw()
+  end
+end
+
+-- what tm did not take is said in its words, with tm itself for the rest
+local function refused(p, why, at)
+  if ui.confirm{title = "tm did not take it", body = why, yes = "Open tm",
+      no = "Close"} then
+    open(p, at)
+  end
+end
+
+local function drop(list, key, id)
+  for i, x in ipairs(list or {}) do
+    if x[key] == id then return table.remove(list, i) end
+  end
+end
+
+-- gives `r` a verdict, if it still is what the person looked at
+local function judge(p, r, words, at, ...)
+  local got = handed[r.id] or {}
+  got.doing = words
+  ui.redraw()
+  local ok, why = pcall(function(...)
+    local now
+    for _, x in ipairs(read_now(p).reviews or {}) do
+      if x.id == r.id then now = x end
+    end
+    local name = view.cut(name_of(r.id, r.title), 80)
+    if not now then
+      fail(name .. " waits for you no more: it was accepted or sent back "
+        .. "meanwhile")
+    elseif now.enteredReviewAt ~= r.enteredReviewAt then
+      fail(name .. " was handed over again meanwhile: look at it anew")
+    end
+    local took, no = tm(p.dir, "task", "verify", r.id, ...)
+    if took then
+      drop(p.status.reviews, "id", r.id)
+      handed[r.id] = nil
+    end
+    return no
+  end, ...)
+  got.doing, got.asked = nil, nil
+  ui.redraw()
+  -- what waited for it may be accepted now
+  soon(1, 0)
+  if not ok then fail(why) end
+  if why then refused(p, why, at) end
+end
+
+function act.accept(p, r)
+  return function(_, who)
+    local got = handed[r.id] or {}
+    local left = got.files and got.files - got.seen
+    local commits = #view.commits(r) > 0
+    if commits and left ~= 0 and not ui.confirm{
+      title = not left and "Accept with no file listed?"
+        or "Accept with " .. left .. " of " .. got.files
+          .. " files not looked at?",
+      body = r.title, yes = "Accept", no = "Not yet",
+    } then
+      return
+    end
+    judge(p, r, "Accepting…", who, "--unrev=" .. (commits and left or -1))
+  end
+end
+
+local function trimmed(text)
+  return type(text) == "string" and text:match("^%s*(.-)%s*$") or ""
+end
+
+function act.back(p, r)
+  return function(_, who)
+    local answer = ui.form{title = view.cut("Send back: " .. r.title, 100),
+      submit = "Send back", fields = {
+        {key = "reason", type = "text", title = "What is to be done",
+          label = "The agent that takes it again reads this", lines = 5}}}
+    if not answer then return end
+    local reason = trimmed(answer.values.reason)
+    if reason == "" then
+      fail("say what is to be done: the agent has nothing else to go by")
+    end
+    judge(p, r, "Sending it back…", who, "--reject", "--reason=" .. reason)
+  end
+end
+
+function act.answer(p, task, question)
+  return function(text, who)
+    text = trimmed(text)
+    if text == "" then return end
+    local took, why = tm(p.dir, "task", "answer", task, question,
+      "--text=" .. text)
+    drafts[question] = not took and text or nil
+    if took and p.status and p.status.waiting then
+      drop(p.status.waiting.questions, "question", question)
+    end
+    ui.redraw()
+    soon(1, 0)
+    if not took then refused(p, why, who) end
+  end
 end

@@ -14,6 +14,23 @@
     {"run": ["tm", "--json", "resources"], "cwd": "/home/you/docs", "gives": "{\"resources\": []}"},
     {"run": ["tm", "--json", "list", "--status", "inReview"], "gives": "{\"tasks\": [{\"id\": \"t-1\", \"alias\": \"web-menu\"}, {\"id\": \"t-2\", \"alias\": \"web-search\"}, {\"id\": \"t-3\", \"alias\": \"web-form\"}, {\"id\": \"t-4\", \"alias\": \"web-dark\"}, {\"id\": \"t-5\", \"alias\": \"shop-once\"}, {\"id\": \"t-6\", \"alias\": \"shop-cents\"}, {\"id\": \"t-7\", \"alias\": \"shop-refund\"}, {\"id\": \"t-8\", \"alias\": \"docs-examples\"}, {\"id\": \"t-9\", \"alias\": \"docs-back\"}, {\"id\": \"t-20\", \"alias\": \"web-pictures\"}, {\"id\": \"t-21\", \"alias\": \"web-404\"}]}"},
     {"run": ["tm", "--json", "sessions"], "gives": "{\"roles\": [{\"sessions\": [{\"claims\": [{\"task\": \"t-20\", \"alias\": \"web-pictures\"}, {\"task\": \"t-21\", \"alias\": \"web-404\"}]}]}]}"},
-    {"run": ["tm", "--json", "deliverables", "t-2"], "gives": "{\"deliverables\": [{\"kind\": \"result\", \"content\": \"The index has each word with and without its accents, so `cafe` finds **caf\\u00e9**. With nothing found the page says so and offers the three nearest words.\\n\\n- 214 tests pass, the analyzer is clean\\n- the index is 6 % larger\\n\\nNot checked: words of two alphabets in one query.\"}]}"}
+    {"run": ["tm", "--json", "deliverables", "t-2"], "gives": "{\"deliverables\": [{\"kind\": \"result\", \"content\": \"The index has each word with and without its accents, so `cafe` finds **caf\\u00e9**. With nothing found the page says so and offers the three nearest words.\\n\\n- 214 tests pass, the analyzer is clean\\n- the index is 6 % larger\\n\\nNot checked: words of two alphabets in one query.\"}]}"},
+    {"run": ["tm", "--json", "task", "admission", "t-1"], "gives": "{\"mayAccept\": true}"},
+    {"run": ["tm", "--json", "task", "admission", "t-2"], "gives": "{\"mayAccept\": false, \"acceptAfter\": {\"id\": \"t-1\", \"alias\": \"web-menu\"}}"},
+    {"run": ["tm", "--json", "task", "admission", "t-3"], "gives": "{\"mayAccept\": true}"},
+    {"run": ["tm", "--json", "task", "admission", "t-4"], "gives": "{\"mayAccept\": true}"},
+    {"run": ["tm", "--json", "task", "admission", "t-5"], "gives": "{\"mayAccept\": true}"},
+    {"run": ["tm", "--json", "task", "admission", "t-6"], "gives": "{\"mayAccept\": true}"},
+    {"run": ["tm", "--json", "task", "admission", "t-7"], "gives": "{\"mayAccept\": true}"},
+    {"run": ["tm", "--json", "task", "admission", "t-8"], "gives": "{\"mayAccept\": true}"},
+    {"run": ["tm", "--json", "task", "admission", "t-9"], "gives": "{\"mayAccept\": true}"},
+    {"run": ["tm", "--json", "deliverables", "t-1"], "gives": "{\"deliverables\": [{\"kind\": \"result\", \"content\": \"An order has a key of its own, made with the page. A second press sends the same key, and the shop answers with the order it has.\\n\\n61 tests pass.\"}]}"},
+    {"run": ["tm", "--json", "deliverables", "t-3"], "gives": "{\"deliverables\": [{\"kind\": \"result\", \"content\": \"An order has a key of its own, made with the page. A second press sends the same key, and the shop answers with the order it has.\\n\\n61 tests pass.\"}]}"},
+    {"run": ["tm", "--json", "deliverables", "t-4"], "gives": "{\"deliverables\": [{\"kind\": \"result\", \"content\": \"An order has a key of its own, made with the page. A second press sends the same key, and the shop answers with the order it has.\\n\\n61 tests pass.\"}]}"},
+    {"run": ["tm", "--json", "deliverables", "t-5"], "gives": "{\"deliverables\": [{\"kind\": \"result\", \"content\": \"An order has a key of its own, made with the page. A second press sends the same key, and the shop answers with the order it has.\\n\\n61 tests pass.\"}]}"},
+    {"run": ["tm", "--json", "deliverables", "t-6"], "gives": "{\"deliverables\": [{\"kind\": \"result\", \"content\": \"An order has a key of its own, made with the page. A second press sends the same key, and the shop answers with the order it has.\\n\\n61 tests pass.\"}]}"},
+    {"run": ["tm", "--json", "deliverables", "t-7"], "gives": "{\"deliverables\": [{\"kind\": \"result\", \"content\": \"An order has a key of its own, made with the page. A second press sends the same key, and the shop answers with the order it has.\\n\\n61 tests pass.\"}]}"},
+    {"run": ["tm", "--json", "deliverables", "t-8"], "gives": "{\"deliverables\": [{\"kind\": \"result\", \"content\": \"An order has a key of its own, made with the page. A second press sends the same key, and the shop answers with the order it has.\\n\\n61 tests pass.\"}]}"},
+    {"run": ["tm", "--json", "deliverables", "t-9"], "gives": "{\"deliverables\": [{\"kind\": \"result\", \"content\": \"An order has a key of its own, made with the page. A second press sends the same key, and the shop answers with the order it has.\\n\\n61 tests pass.\"}]}"}
   ]
 }
