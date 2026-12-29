@@ -93,8 +93,11 @@ local function task_rows(s, act)
       end
     end
     local where = t.worktree
+    -- one that waits has a row of one line, where its name would leave no
+    -- room for its title
+    local who = t.state == "queued" and "" or t.name .. " · "
     rows[#rows + 1] = {id = t.name, title = t.title, mark = TONE[t.state],
-      detail = t.name .. " · " .. said
+      detail = who .. said
         .. (t.summary and " · " .. first_line(t.summary) or ""),
       button = where and {title = "Look at",
         on = function() act.look(where) end} or nil}
@@ -253,7 +256,9 @@ local function drawn(s, cfg, now, act)
     people = people(s),
     rows[1] and ui.section{"Needs you", id = "needs", count = #rows,
       ui.list{id = "waiting", rows = rows}},
+    -- columns where the panel has the width, tabs where it has not
     ui.tabs{
+      beside = true,
       ui.tab{"Board", id = "board-tab", count = #s.posts,
         ui.feed{id = "board", find = true, older = s.older,
           posts = posts(s, act)},
